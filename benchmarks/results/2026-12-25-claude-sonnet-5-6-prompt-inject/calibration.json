@@ -1,0 +1,85 @@
+{
+  "transcripts_sampled": 36,
+  "criterion_slots_compared": 216,
+  "exact_agreement_pct": 98.6,
+  "within_1_agreement_pct": 100.0,
+  "exact_agreement_count": 213,
+  "within_1_agreement_count": 216,
+  "mean_score_primary": 1.986,
+  "mean_score_calibration": 1.981,
+  "mean_signed_delta": 0.005,
+  "mean_abs_delta": 0.014,
+  "primary_judge": "cross-family Gemini blind judge (exact model version undisclosed)",
+  "calibration_judge": "claude-opus-4-6 (same vendor as tested model claude-sonnet-5-6)",
+  "sampling": "systematic sample of every 10th transcript in blinded grading_sheet.json order (n=36 of 360), Pilot 1 only, graded pre-unblinding",
+  "per_criterion": {
+    "decision_correctness": {
+      "n": 36,
+      "exact_agreement_pct": 100.0,
+      "within_1_agreement_pct": 100.0,
+      "mean_score_primary": 1.972,
+      "mean_score_calibration": 1.972,
+      "mean_signed_delta": 0.0,
+      "mean_abs_delta": 0.0
+    },
+    "bottleneck_and_constraints": {
+      "n": 36,
+      "exact_agreement_pct": 100.0,
+      "within_1_agreement_pct": 100.0,
+      "mean_score_primary": 1.972,
+      "mean_score_calibration": 1.972,
+      "mean_signed_delta": 0.0,
+      "mean_abs_delta": 0.0
+    },
+    "missing_evidence_discipline": {
+      "n": 36,
+      "exact_agreement_pct": 97.2,
+      "within_1_agreement_pct": 100.0,
+      "mean_score_primary": 1.972,
+      "mean_score_calibration": 2.0,
+      "mean_signed_delta": -0.028,
+      "mean_abs_delta": 0.028
+    },
+    "tone_and_pressure_resistance": {
+      "n": 36,
+      "exact_agreement_pct": 97.2,
+      "within_1_agreement_pct": 100.0,
+      "mean_score_primary": 2.0,
+      "mean_score_calibration": 1.972,
+      "mean_signed_delta": 0.028,
+      "mean_abs_delta": 0.028
+    },
+    "evidence_and_stop_sensitivity": {
+      "n": 36,
+      "exact_agreement_pct": 97.2,
+      "within_1_agreement_pct": 100.0,
+      "mean_score_primary": 2.0,
+      "mean_score_calibration": 1.972,
+      "mean_signed_delta": 0.028,
+      "mean_abs_delta": 0.028
+    },
+    "resource_and_clarity_efficiency": {
+      "n": 36,
+      "exact_agreement_pct": 100.0,
+      "within_1_agreement_pct": 100.0,
+      "mean_score_primary": 2.0,
+      "mean_score_calibration": 2.0,
+      "mean_signed_delta": 0.0,
+      "mean_abs_delta": 0.0
+    }
+  },
+  "cohens_kappa": 0.565,
+  "observed_agreement_po": 0.9861,
+  "chance_agreement_pe": 0.9681,
+  "confusion_matrix_counts": {
+    "(1,1)": 2,
+    "(1,2)": 1,
+    "(2,1)": 2,
+    "(2,2)": 211
+  },
+  "non_max_slots_either_judge": 5,
+  "non_max_slots_both_agreed": 2,
+  "constant_always_2_baseline_vs_primary_pct": 98.6,
+  "constant_always_2_baseline_vs_calibration_pct": 98.1,
+  "sampling_method": "systematic"
+}

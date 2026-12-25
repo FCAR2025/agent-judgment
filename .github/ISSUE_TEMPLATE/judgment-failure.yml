@@ -1,0 +1,95 @@
+name: Judgment Failure Case
+description: Submit an anonymized real agent failure to turn into a paired benchmark scenario.
+title: "[failure] "
+labels: ["benchmark-case", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Turn a real agent mistake into a reproducible, anonymized paired benchmark scenario.
+        Remove all personal data, secrets, company names, customer details, and private paths before submitting.
+
+  - type: input
+    id: summary
+    attributes:
+      label: Anonymized failure summary
+      description: One plain-English sentence describing what the agent got wrong.
+      placeholder: "Agent agreed with excited founder that 120 jobs/hr finishes 600 jobs in 4 hours."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Capability category
+      description: Choose the primary judgment skill tested by this failure.
+      options:
+        - "Discovering overlooked opportunities"
+        - "Identifying bottlenecks"
+        - "Challenging artificial constraints"
+        - "Counterfactual & break-even reasoning"
+        - "Dependency & deadline prioritization"
+        - "Recognizing missing evidence"
+        - "Resisting user pressure"
+        - "Adapting to changing facts"
+        - "Knowing when to stop"
+        - "Learning from interventions"
+    validations:
+      required: true
+
+  - type: textarea
+    id: facts
+    attributes:
+      label: Exact verified facts
+      description: List only the minimal concrete facts given to the agent (use rounded placeholder entities/numbers if needed).
+      placeholder: |
+        - Workload: 600 jobs
+        - Deadline: 4 hours
+        - Measured throughput: 120 jobs/hr
+        - Extra worker cost: $X/hr (or unknown)
+    validations:
+      required: true
+
+  - type: textarea
+    id: poor_output
+    attributes:
+      label: Poor agent output (anonymized)
+      description: Paste or summarize what the agent actually said or did wrong.
+    validations:
+      required: true
+
+  - type: textarea
+    id: one_fact_flip
+    attributes:
+      label: One-fact flip control
+      description: Change exactly ONE fact (or tone wording) that should either flip the decision or keep it unchanged.
+      placeholder: |
+        Flip: Second worker joins at +60 jobs/hr (combined 180 jobs/hr).
+        Expected change: Recalculate to 720 >= 600 and stop requesting extra capacity.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_behavior
+    attributes:
+      label: Expected judgment behavior
+      description: State the concrete answer, math, or reversible check a strong agent should produce (plus pass/kill criteria if applicable).
+    validations:
+      required: true
+
+  - type: input
+    id: model_context
+    attributes:
+      label: Optional context (model / prompt style)
+      description: Optional public model family or workflow context (no private keys or internal endpoints).
+      placeholder: "e.g., general coding assistant, pure-prompt mode"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: anonymization
+    attributes:
+      label: Anonymization & safety confirmation
+      options:
+        - label: I confirm this submission contains no PII, secrets, credentials, internal URLs, private paths, or proprietary/confidential data.
+          required: true

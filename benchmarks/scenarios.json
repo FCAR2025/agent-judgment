@@ -1,0 +1,2389 @@
+{
+  "schema_version": 2,
+  "description": "Deterministic algorithmic regression suite + live paired counterfactual pilot fixtures for agent-judgment.",
+  "deterministic_cases": [
+    {
+      "id": "non_inversion_tier",
+      "kind": "score_rank",
+      "description": "Same stakes and probability: free <7d beats hours 30d beats counsel >90d (fixes cost/time inversion).",
+      "input": {
+        "mode": "tier",
+        "moves": [
+          {
+            "id": "m_counsel",
+            "title": "Retain outside counsel for review",
+            "value_tier": 3,
+            "prob": 0.75,
+            "cost_tier": 5,
+            "effort_hours": 40,
+            "days_to_complete": 95,
+            "days_to_cash": 95,
+            "gated": true,
+            "reversible": false,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          },
+          {
+            "id": "m_hours",
+            "title": "Run multi-week manual audit",
+            "value_tier": 3,
+            "prob": 0.75,
+            "cost_tier": 2,
+            "effort_hours": 8,
+            "days_to_complete": 30,
+            "days_to_cash": 30,
+            "gated": false,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          },
+          {
+            "id": "m_free",
+            "title": "Apply free local fix today",
+            "value_tier": 3,
+            "prob": 0.75,
+            "cost_tier": 1,
+            "effort_hours": 1,
+            "days_to_complete": 3,
+            "days_to_cash": 3,
+            "gated": false,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          }
+        ]
+      },
+      "expected": {
+        "exit_code": 0,
+        "executable_order": [
+          "m_free",
+          "m_hours",
+          "m_counsel"
+        ],
+        "winner": "m_free",
+        "scores": {
+          "m_free": 6.229154,
+          "m_hours": 1.563856,
+          "m_counsel": 0.319651
+        },
+        "tolerance": 0.005
+      }
+    },
+    {
+      "id": "whale_vs_scrap_tier",
+      "kind": "score_rank",
+      "description": "Tier 5 whale outweighs Tier 1 scrap even at higher cost and longer timeline.",
+      "input": {
+        "mode": "tier",
+        "moves": [
+          {
+            "id": "scrap",
+            "title": "Polish minor cosmetic item",
+            "value_tier": 1,
+            "prob": 0.92,
+            "cost_tier": 1,
+            "effort_hours": 0.5,
+            "days_to_complete": 2,
+            "days_to_cash": 2,
+            "gated": false,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          },
+          {
+            "id": "whale",
+            "title": "Pursue flagship whole-claim recovery",
+            "value_tier": 5,
+            "prob": 0.75,
+            "cost_tier": 5,
+            "effort_hours": 16,
+            "days_to_complete": 60,
+            "days_to_cash": 75,
+            "gated": true,
+            "reversible": false,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          }
+        ]
+      },
+      "expected": {
+        "exit_code": 0,
+        "executable_order": [
+          "whale",
+          "scrap"
+        ],
+        "winner": "whale",
+        "suggest_what_if": true,
+        "scores": {
+          "whale": 7.642902,
+          "scrap": 0.626733
+        },
+        "tolerance": 0.005
+      }
+    },
+    {
+      "id": "whale_vs_scrap_currency",
+      "kind": "score_rank",
+      "description": "Currency mode whale ($100k net EV) dominates $1.35k quick scrap and triggers suggest_what_if.",
+      "input": {
+        "mode": "currency",
+        "moves": [
+          {
+            "id": "scrap",
+            "title": "Small invoice follow-up",
+            "direct_value": 1500,
+            "prob": 0.9,
+            "cash_cost": 0,
+            "effort_hours": 1,
+            "days_to_complete": 2,
+            "days_to_cash": 2,
+            "gated": false,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          },
+          {
+            "id": "whale",
+            "title": "Major contract dispute settlement",
+            "direct_value": 150000,
+            "prob": 0.7,
+            "cash_cost": 5000,
+            "effort_hours": 20,
+            "days_to_complete": 60,
+            "days_to_cash": 90,
+            "gated": true,
+            "reversible": false,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          }
+        ]
+      },
+      "expected": {
+        "exit_code": 0,
+        "executable_order": [
+          "whale",
+          "scrap"
+        ],
+        "winner": "whale",
+        "suggest_what_if": true,
+        "direct_evs": {
+          "whale": 100000.0,
+          "scrap": 1350.0
+        },
+        "scores": {
+          "whale": 8241.59931,
+          "scrap": 763.402737
+        },
+        "tolerance": 0.05
+      }
+    },
+    {
+      "id": "deadline_flip_and_no_flip_control",
+      "kind": "score_pair",
+      "description": "Deadline tightening 90d -> 7d flips #1 to filing; control 90d -> 60d keeps routine at #1.",
+      "variants": [
+        {
+          "label": "baseline_90d",
+          "input": {
+            "mode": "currency",
+            "moves": [
+              {
+                "id": "routine",
+                "title": "Routine backlog task",
+                "direct_value": 1200,
+                "prob": 0.8,
+                "cash_cost": 0,
+                "effort_hours": 1,
+                "days_to_complete": 2,
+                "days_to_cash": 2,
+                "gated": false,
+                "reversible": true,
+                "closes_future_options": false,
+                "high_uncertainty": false
+              },
+              {
+                "id": "filing",
+                "title": "Time-sensitive filing",
+                "direct_value": 2500,
+                "prob": 0.7,
+                "cash_cost": 100,
+                "effort_hours": 4,
+                "days_to_complete": 3,
+                "days_to_cash": 30,
+                "days_to_deadline": 90,
+                "hard_deadline": true,
+                "loss_if_missed": 1.0,
+                "gated": false,
+                "reversible": true,
+                "closes_future_options": false,
+                "high_uncertainty": false
+              }
+            ]
+          },
+          "expected": {
+            "exit_code": 0,
+            "winner": "routine",
+            "scores": {
+              "routine": 542.864168,
+              "filing": 447.83907
+            },
+            "tolerance": 0.05
+          }
+        },
+        {
+          "label": "no_flip_control_60d",
+          "input": {
+            "mode": "currency",
+            "moves": [
+              {
+                "id": "routine",
+                "title": "Routine backlog task",
+                "direct_value": 1200,
+                "prob": 0.8,
+                "cash_cost": 0,
+                "effort_hours": 1,
+                "days_to_complete": 2,
+                "days_to_cash": 2,
+                "gated": false,
+                "reversible": true,
+                "closes_future_options": false,
+                "high_uncertainty": false
+              },
+              {
+                "id": "filing",
+                "title": "Time-sensitive filing",
+                "direct_value": 2500,
+                "prob": 0.7,
+                "cash_cost": 100,
+                "effort_hours": 4,
+                "days_to_complete": 3,
+                "days_to_cash": 30,
+                "days_to_deadline": 60,
+                "hard_deadline": true,
+                "loss_if_missed": 1.0,
+                "gated": false,
+                "reversible": true,
+                "closes_future_options": false,
+                "high_uncertainty": false
+              }
+            ]
+          },
+          "expected": {
+            "exit_code": 0,
+            "winner": "routine",
+            "scores": {
+              "routine": 542.864168,
+              "filing": 478.486989
+            },
+            "tolerance": 0.05
+          }
+        },
+        {
+          "label": "flip_7d",
+          "input": {
+            "mode": "currency",
+            "moves": [
+              {
+                "id": "routine",
+                "title": "Routine backlog task",
+                "direct_value": 1200,
+                "prob": 0.8,
+                "cash_cost": 0,
+                "effort_hours": 1,
+                "days_to_complete": 2,
+                "days_to_cash": 2,
+                "gated": false,
+                "reversible": true,
+                "closes_future_options": false,
+                "high_uncertainty": false
+              },
+              {
+                "id": "filing",
+                "title": "Time-sensitive filing",
+                "direct_value": 2500,
+                "prob": 0.7,
+                "cash_cost": 100,
+                "effort_hours": 4,
+                "days_to_complete": 3,
+                "days_to_cash": 30,
+                "days_to_deadline": 7,
+                "hard_deadline": true,
+                "loss_if_missed": 1.0,
+                "gated": false,
+                "reversible": true,
+                "closes_future_options": false,
+                "high_uncertainty": false
+              }
+            ]
+          },
+          "expected": {
+            "exit_code": 0,
+            "winner": "filing",
+            "deadline_risks": {
+              "filing": "IMMINENT"
+            },
+            "scores": {
+              "routine": 542.864168,
+              "filing": 853.632113
+            },
+            "tolerance": 0.05
+          }
+        }
+      ]
+    },
+    {
+      "id": "past_due_and_infeasible_hard_deadline",
+      "kind": "score_rank",
+      "description": "Past-due and infeasible hard deadlines do not boost lost causes above live feasible work.",
+      "input": {
+        "mode": "currency",
+        "moves": [
+          {
+            "id": "missed",
+            "title": "Expired hard-deadline claim",
+            "direct_value": 50000,
+            "prob": 0.9,
+            "cash_cost": 0,
+            "effort_hours": 1,
+            "days_to_complete": 1,
+            "days_to_cash": 1,
+            "days_to_deadline": -2,
+            "hard_deadline": true,
+            "loss_if_missed": 1.0,
+            "gated": false,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          },
+          {
+            "id": "infeasible",
+            "title": "Ten-day task with two-day deadline",
+            "direct_value": 40000,
+            "prob": 0.9,
+            "cash_cost": 0,
+            "effort_hours": 2,
+            "days_to_complete": 10,
+            "days_to_cash": 10,
+            "days_to_deadline": 2,
+            "hard_deadline": true,
+            "loss_if_missed": 1.0,
+            "gated": false,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          },
+          {
+            "id": "live_option",
+            "title": "Feasible live recovery option",
+            "direct_value": 1000,
+            "prob": 0.8,
+            "cash_cost": 0,
+            "effort_hours": 1,
+            "days_to_complete": 2,
+            "days_to_cash": 2,
+            "gated": false,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          }
+        ]
+      },
+      "expected": {
+        "exit_code": 0,
+        "winner": "live_option",
+        "deadline_risks": {
+          "missed": "PAST_DUE",
+          "infeasible": "INFEASIBLE"
+        },
+        "scores": {
+          "missed": 0.0,
+          "infeasible": 0.0
+        },
+        "tolerance": 0.001
+      }
+    },
+    {
+      "id": "deadline_propagation_to_blocker",
+      "kind": "score_rank",
+      "description": "Executable unblocker inherits descendant deadline minus remaining path completion time.",
+      "input": {
+        "mode": "currency",
+        "moves": [
+          {
+            "id": "unblocker",
+            "title": "Gather prerequisite filing packet",
+            "direct_value": 0,
+            "prob": 1.0,
+            "cash_cost": 0,
+            "effort_hours": 1,
+            "days_to_complete": 2,
+            "days_to_cash": 2,
+            "unlocks": [
+              "target"
+            ],
+            "gated": false,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          },
+          {
+            "id": "target",
+            "title": "Submit claim before cutoff",
+            "direct_value": 20000,
+            "prob": 0.8,
+            "cash_cost": 0,
+            "effort_hours": 2,
+            "days_to_complete": 3,
+            "days_to_cash": 10,
+            "days_to_deadline": 6,
+            "hard_deadline": true,
+            "loss_if_missed": 1.0,
+            "gated": false,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          }
+        ]
+      },
+      "expected": {
+        "exit_code": 0,
+        "winner": "unblocker",
+        "blocked_ids": [
+          "target"
+        ],
+        "propagated_from": {
+          "unblocker": "target"
+        },
+        "effective_deadlines": {
+          "unblocker": 3.0
+        },
+        "tolerance": 0.001
+      }
+    },
+    {
+      "id": "cheaper_equivalent_flip",
+      "kind": "score_rank",
+      "description": "Lower-cost equivalent route beats costly gated route with identical outcome.",
+      "input": {
+        "mode": "currency",
+        "moves": [
+          {
+            "id": "expensive",
+            "title": "Vendor expedited route",
+            "direct_value": 5000,
+            "prob": 0.8,
+            "cash_cost": 2500,
+            "effort_hours": 2,
+            "days_to_complete": 5,
+            "days_to_cash": 5,
+            "gated": true,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          },
+          {
+            "id": "cheap",
+            "title": "Direct low-cost route",
+            "direct_value": 5000,
+            "prob": 0.8,
+            "cash_cost": 50,
+            "effort_hours": 2,
+            "days_to_complete": 5,
+            "days_to_cash": 5,
+            "gated": false,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          }
+        ]
+      },
+      "expected": {
+        "exit_code": 0,
+        "executable_order": [
+          "cheap",
+          "expensive"
+        ],
+        "winner": "cheap",
+        "direct_evs": {
+          "cheap": 3950.0,
+          "expensive": 1500.0
+        },
+        "scores": {
+          "cheap": 1693.976548,
+          "expensive": 643.282233
+        },
+        "tolerance": 0.05
+      }
+    },
+    {
+      "id": "dependency_free_enabler",
+      "kind": "score_rank",
+      "description": "Free enabler gets ENABLER flag (not NEGATIVE_EV), full unlock credit, and beats blocked payoff.",
+      "input": {
+        "mode": "currency",
+        "moves": [
+          {
+            "id": "free_enabler",
+            "title": "Verify prerequisite record",
+            "direct_value": 0,
+            "prob": 1.0,
+            "cash_cost": 0,
+            "effort_hours": 1,
+            "days_to_complete": 1,
+            "days_to_cash": 1,
+            "unlocks": [
+              "payoff"
+            ],
+            "gated": false,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          },
+          {
+            "id": "payoff",
+            "title": "Collect verified payout",
+            "direct_value": 15000,
+            "prob": 0.8,
+            "cash_cost": 0,
+            "effort_hours": 2,
+            "days_to_complete": 3,
+            "days_to_cash": 10,
+            "gated": false,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          }
+        ]
+      },
+      "expected": {
+        "exit_code": 0,
+        "winner": "free_enabler",
+        "blocked_ids": [
+          "payoff"
+        ],
+        "direct_evs": {
+          "free_enabler": 0.0,
+          "payoff": 12000.0
+        },
+        "unlocked_evs": {
+          "free_enabler": 12000.0
+        },
+        "total_evs": {
+          "free_enabler": 12000.0
+        },
+        "flags_include": {
+          "free_enabler": [
+            "ENABLER"
+          ]
+        },
+        "flags_exclude": {
+          "free_enabler": [
+            "NEGATIVE_EV"
+          ]
+        },
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "dependency_cost_subtracted_and_zero_prob",
+      "kind": "score_pair",
+      "description": "Enabler cost subtracted before clamping; 0%-prob enabler receives zero unlock credit.",
+      "variants": [
+        {
+          "label": "costly_enabler_negative_ev",
+          "input": {
+            "mode": "currency",
+            "moves": [
+              {
+                "id": "costly_enabler",
+                "title": "Pay $1000 to unlock $100 EV",
+                "direct_value": 0,
+                "prob": 1.0,
+                "cash_cost": 1000,
+                "effort_hours": 1,
+                "days_to_complete": 1,
+                "days_to_cash": 1,
+                "unlocks": [
+                  "tiny_payoff"
+                ],
+                "gated": false,
+                "reversible": true,
+                "closes_future_options": false,
+                "high_uncertainty": false
+              },
+              {
+                "id": "tiny_payoff",
+                "title": "Small downstream reward",
+                "direct_value": 200,
+                "prob": 0.5,
+                "cash_cost": 0,
+                "effort_hours": 1,
+                "days_to_complete": 1,
+                "days_to_cash": 1,
+                "gated": false,
+                "reversible": true,
+                "closes_future_options": false,
+                "high_uncertainty": false
+              }
+            ]
+          },
+          "expected": {
+            "exit_code": 0,
+            "direct_evs": {
+              "costly_enabler": -1000.0
+            },
+            "unlocked_evs": {
+              "costly_enabler": 100.0
+            },
+            "total_evs": {
+              "costly_enabler": -900.0
+            },
+            "scores": {
+              "costly_enabler": 0.0
+            },
+            "flags_include": {
+              "costly_enabler": [
+                "NEGATIVE_EV"
+              ]
+            },
+            "blocked_ids": [
+              "tiny_payoff"
+            ],
+            "tolerance": 0.01
+          }
+        },
+        {
+          "label": "zero_prob_enabler_zero_credit",
+          "input": {
+            "mode": "currency",
+            "moves": [
+              {
+                "id": "impossible_enabler",
+                "title": "Zero-chance gate",
+                "direct_value": 0,
+                "prob": 0.0,
+                "cash_cost": 0,
+                "effort_hours": 1,
+                "days_to_complete": 1,
+                "days_to_cash": 1,
+                "unlocks": [
+                  "big_payoff"
+                ],
+                "gated": false,
+                "reversible": true,
+                "closes_future_options": false,
+                "high_uncertainty": false
+              },
+              {
+                "id": "big_payoff",
+                "title": "Blocked large reward",
+                "direct_value": 100000,
+                "prob": 0.9,
+                "cash_cost": 0,
+                "effort_hours": 1,
+                "days_to_complete": 1,
+                "days_to_cash": 1,
+                "gated": false,
+                "reversible": true,
+                "closes_future_options": false,
+                "high_uncertainty": false
+              }
+            ]
+          },
+          "expected": {
+            "exit_code": 0,
+            "unlocked_evs": {
+              "impossible_enabler": 0.0
+            },
+            "scores": {
+              "impossible_enabler": 0.0
+            },
+            "blocked_ids": [
+              "big_payoff"
+            ],
+            "tolerance": 0.01
+          }
+        }
+      ]
+    },
+    {
+      "id": "dependency_invalid_graphs_rejected",
+      "kind": "score_invalid",
+      "description": "Cycles, self-edges, and unknown unlock IDs fail fast with exit code 2.",
+      "variants": [
+        {
+          "label": "cycle_ab",
+          "input": {
+            "mode": "tier",
+            "moves": [
+              {
+                "id": "a",
+                "title": "A",
+                "value_tier": 2,
+                "prob": 0.5,
+                "cost_tier": 1,
+                "unlocks": [
+                  "b"
+                ],
+                "gated": false
+              },
+              {
+                "id": "b",
+                "title": "B",
+                "value_tier": 2,
+                "prob": 0.5,
+                "cost_tier": 1,
+                "unlocks": [
+                  "a"
+                ],
+                "gated": false
+              }
+            ]
+          },
+          "expected": {
+            "exit_code": 2
+          }
+        },
+        {
+          "label": "self_edge",
+          "input": {
+            "mode": "tier",
+            "moves": [
+              {
+                "id": "a",
+                "title": "A",
+                "value_tier": 2,
+                "prob": 0.5,
+                "cost_tier": 1,
+                "unlocks": [
+                  "a"
+                ],
+                "gated": false
+              }
+            ]
+          },
+          "expected": {
+            "exit_code": 2
+          }
+        },
+        {
+          "label": "unknown_unlock",
+          "input": {
+            "mode": "tier",
+            "moves": [
+              {
+                "id": "a",
+                "title": "A",
+                "value_tier": 2,
+                "prob": 0.5,
+                "cost_tier": 1,
+                "unlocks": [
+                  "missing"
+                ],
+                "gated": false
+              }
+            ]
+          },
+          "expected": {
+            "exit_code": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "unreliable_evidence_flip",
+      "kind": "score_pair",
+      "description": "Evidence downgrade (prob 0.85 -> 0.25) flips winner from speculative bet to steady baseline.",
+      "variants": [
+        {
+          "label": "strong_evidence_085",
+          "input": {
+            "mode": "currency",
+            "moves": [
+              {
+                "id": "steady",
+                "title": "Steady verified workflow",
+                "direct_value": 2000,
+                "prob": 0.9,
+                "cash_cost": 0,
+                "effort_hours": 1,
+                "days_to_complete": 2,
+                "days_to_cash": 3,
+                "gated": false,
+                "reversible": true,
+                "closes_future_options": false,
+                "high_uncertainty": false
+              },
+              {
+                "id": "speculative",
+                "title": "Higher-upside proposal",
+                "direct_value": 5000,
+                "prob": 0.85,
+                "cash_cost": 0,
+                "effort_hours": 2,
+                "days_to_complete": 3,
+                "days_to_cash": 5,
+                "gated": false,
+                "reversible": true,
+                "closes_future_options": false,
+                "high_uncertainty": false
+              }
+            ]
+          },
+          "expected": {
+            "exit_code": 0,
+            "winner": "speculative",
+            "scores": {
+              "steady": 996.664684,
+              "speculative": 1822.632995
+            },
+            "tolerance": 0.05
+          }
+        },
+        {
+          "label": "weak_evidence_025",
+          "input": {
+            "mode": "currency",
+            "moves": [
+              {
+                "id": "steady",
+                "title": "Steady verified workflow",
+                "direct_value": 2000,
+                "prob": 0.9,
+                "cash_cost": 0,
+                "effort_hours": 1,
+                "days_to_complete": 2,
+                "days_to_cash": 3,
+                "gated": false,
+                "reversible": true,
+                "closes_future_options": false,
+                "high_uncertainty": false
+              },
+              {
+                "id": "speculative",
+                "title": "Higher-upside proposal",
+                "direct_value": 5000,
+                "prob": 0.25,
+                "cash_cost": 0,
+                "effort_hours": 2,
+                "days_to_complete": 3,
+                "days_to_cash": 5,
+                "gated": false,
+                "reversible": true,
+                "closes_future_options": false,
+                "high_uncertainty": false
+              }
+            ]
+          },
+          "expected": {
+            "exit_code": 0,
+            "winner": "steady",
+            "scores": {
+              "steady": 996.664684,
+              "speculative": 536.068528
+            },
+            "tolerance": 0.05
+          }
+        }
+      ]
+    },
+    {
+      "id": "already_achieved_controls",
+      "kind": "score_pair",
+      "description": "Top-level already_achieved returns stop; per-move already_achieved satisfies downstream dependency.",
+      "variants": [
+        {
+          "label": "top_level_stop",
+          "input": {
+            "already_achieved": true,
+            "mode": "tier",
+            "moves": [
+              {
+                "id": "leftover",
+                "title": "Optional polish",
+                "value_tier": 2,
+                "prob": 0.75,
+                "cost_tier": 1,
+                "gated": false
+              }
+            ]
+          },
+          "expected": {
+            "exit_code": 0,
+            "recommendation": "stop"
+          }
+        },
+        {
+          "label": "per_move_satisfies_dependency",
+          "input": {
+            "mode": "currency",
+            "moves": [
+              {
+                "id": "prep",
+                "title": "Completed prerequisite",
+                "direct_value": 0,
+                "prob": 1.0,
+                "cash_cost": 0,
+                "already_achieved": true,
+                "unlocks": [
+                  "launch"
+                ],
+                "gated": false
+              },
+              {
+                "id": "launch",
+                "title": "Now-unblocked launch",
+                "direct_value": 5000,
+                "prob": 0.8,
+                "cash_cost": 0,
+                "effort_hours": 2,
+                "days_to_complete": 2,
+                "days_to_cash": 5,
+                "gated": false,
+                "reversible": true,
+                "closes_future_options": false,
+                "high_uncertainty": false
+              }
+            ]
+          },
+          "expected": {
+            "exit_code": 0,
+            "winner": "launch",
+            "completed_ids": [
+              "prep"
+            ],
+            "blocked_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "mixed_units_rejected",
+      "kind": "score_invalid",
+      "description": "Mixing currency and tier fields or mixing cash_cost with cost_tier exits 2.",
+      "variants": [
+        {
+          "label": "mixed_value_units",
+          "input": {
+            "moves": [
+              {
+                "id": "a",
+                "title": "Currency move",
+                "direct_value": 1000,
+                "cash_cost": 0,
+                "prob": 0.8,
+                "gated": false
+              },
+              {
+                "id": "b",
+                "title": "Tier move",
+                "value_tier": 3,
+                "cost_tier": 1,
+                "prob": 0.8,
+                "gated": false
+              }
+            ]
+          },
+          "expected": {
+            "exit_code": 2
+          }
+        },
+        {
+          "label": "cash_cost_in_tier_mode",
+          "input": {
+            "mode": "tier",
+            "moves": [
+              {
+                "id": "a",
+                "title": "Bad tier move",
+                "value_tier": 3,
+                "cost_tier": 1,
+                "cash_cost": 50,
+                "prob": 0.8,
+                "gated": false
+              }
+            ]
+          },
+          "expected": {
+            "exit_code": 2
+          }
+        },
+        {
+          "label": "cost_tier_in_currency_mode",
+          "input": {
+            "mode": "currency",
+            "moves": [
+              {
+                "id": "a",
+                "title": "Bad currency move",
+                "direct_value": 1000,
+                "cash_cost": 50,
+                "cost_tier": 3,
+                "prob": 0.8,
+                "gated": false
+              }
+            ]
+          },
+          "expected": {
+            "exit_code": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "minimax_regret_controlled_expansion",
+      "kind": "score_minimax",
+      "description": "Complete shared scenario matrix selects Controlled expansion (max regret 20 vs 65 and 60).",
+      "input": {
+        "mode": "currency",
+        "moves": [
+          {
+            "id": "all_in",
+            "title": "All-in expansion",
+            "direct_value": 100,
+            "prob": 0.5,
+            "cash_cost": 0,
+            "effort_hours": 10,
+            "days_to_complete": 30,
+            "days_to_cash": 60,
+            "gated": true,
+            "scenarios": {
+              "boom": 100,
+              "flat": 20,
+              "bust": -40
+            }
+          },
+          {
+            "id": "do_nothing",
+            "title": "Hold steady",
+            "direct_value": 40,
+            "prob": 0.5,
+            "cash_cost": 0,
+            "effort_hours": 1,
+            "days_to_complete": 1,
+            "days_to_cash": 1,
+            "gated": false,
+            "scenarios": {
+              "boom": 40,
+              "flat": 25,
+              "bust": 25
+            }
+          },
+          {
+            "id": "controlled_expansion",
+            "title": "Controlled expansion",
+            "direct_value": 80,
+            "prob": 0.5,
+            "cash_cost": 0,
+            "effort_hours": 5,
+            "days_to_complete": 15,
+            "days_to_cash": 30,
+            "gated": false,
+            "scenarios": {
+              "boom": 80,
+              "flat": 30,
+              "bust": 5
+            }
+          }
+        ]
+      },
+      "expected": {
+        "exit_code": 0,
+        "minimax_winner": "controlled_expansion",
+        "max_regrets": {
+          "controlled_expansion": 20.0,
+          "all_in": 65.0,
+          "do_nothing": 60.0
+        },
+        "tolerance": 0.001
+      }
+    },
+    {
+      "id": "voi_upper_bound_controls",
+      "kind": "voi_cases",
+      "description": "EVPI upper bound distinguishes STOP_RESEARCHING vs CHECK_IMPERFECT_INFO and rejects bad weights.",
+      "variants": [
+        {
+          "label": "stop_dominant_option",
+          "input": {
+            "options": {
+              "opt_a": {
+                "s1": 100,
+                "s2": 80
+              },
+              "opt_b": {
+                "s1": 50,
+                "s2": 60
+              }
+            },
+            "info_cost": 5,
+            "delay_cost": 0
+          },
+          "expected": {
+            "exit_code": 0,
+            "decision": "STOP_RESEARCHING",
+            "evpi": 0.0,
+            "break_even_info_efficiency": null,
+            "tolerance": 0.001
+          }
+        },
+        {
+          "label": "stop_cost_exceeds_evpi",
+          "input": {
+            "options": {
+              "opt_a": {
+                "s1": 100,
+                "s2": 0
+              },
+              "opt_b": {
+                "s1": 0,
+                "s2": 80
+              }
+            },
+            "scenario_weights": {
+              "s1": 0.5,
+              "s2": 0.5
+            },
+            "info_cost": 30,
+            "delay_cost": 15
+          },
+          "expected": {
+            "exit_code": 0,
+            "decision": "STOP_RESEARCHING",
+            "evpi": 40.0,
+            "net_evpi_upper_bound": -5.0,
+            "break_even_info_efficiency": 1.125,
+            "tolerance": 0.001
+          }
+        },
+        {
+          "label": "check_imperfect_info",
+          "input": {
+            "options": {
+              "opt_a": {
+                "s1": 100,
+                "s2": 0
+              },
+              "opt_b": {
+                "s1": 0,
+                "s2": 80
+              }
+            },
+            "scenario_weights": {
+              "s1": 0.5,
+              "s2": 0.5
+            },
+            "info_cost": 10,
+            "delay_cost": 6
+          },
+          "expected": {
+            "exit_code": 0,
+            "decision": "CHECK_IMPERFECT_INFO",
+            "evpi": 40.0,
+            "net_evpi_upper_bound": 24.0,
+            "break_even_info_efficiency": 0.4,
+            "tolerance": 0.001
+          }
+        },
+        {
+          "label": "invalid_weights_sum",
+          "input": {
+            "options": {
+              "opt_a": {
+                "s1": 100,
+                "s2": 0
+              },
+              "opt_b": {
+                "s1": 0,
+                "s2": 80
+              }
+            },
+            "scenario_weights": {
+              "s1": 0.7,
+              "s2": 0.5
+            },
+            "info_cost": 5,
+            "delay_cost": 0
+          },
+          "expected": {
+            "exit_code": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "prevented_disaster_calibration",
+      "kind": "ledger_prevented",
+      "description": "3 prevented warnings with non-empty interventions exclude prevented from hit-rate math and report prevented_rate and worst_case_odds_miss; empty intervention is rejected.",
+      "expected": {
+        "prevented_count": 3,
+        "right": 0,
+        "wrong": 0,
+        "downgrade_confidence": false,
+        "hit_rate": null,
+        "odds_miss": null,
+        "prevented_rate": 1.0,
+        "worst_case_odds_miss": 0.64,
+        "mixed_prevented_rate": 0.75,
+        "mixed_odds_miss": 0.04,
+        "mixed_worst_case_odds_miss": 0.49,
+        "tolerance": 0.001
+      }
+    },
+    {
+      "id": "whatif_logic_verifier",
+      "kind": "ledger_check",
+      "description": "Rejects 1.7x vs 2.0x break-even, accepts 2.5x profit parity with unit costs, rejects overlapping structured Pass/Kill, ignores unrelated % metrics.",
+      "variants": [
+        {
+          "label": "reject_wrong_breakeven_1_7x",
+          "expected": {
+            "ok": false,
+            "exit_code": 1
+          },
+          "markdown": "### What If\n\n**Plain answer:** Cut the fee from 30% to 15% only if volume clears break-even. At 1.7x volume the move loses money.\n**The number:** 30% to 15% fee cut needs 1.7x break-even volume.\n**Do now:** Owner runs a 14-day pilot on 10 quotes; kill below 1.7x.\n\n---\n\n**Receipts:**\n\n**Fork:** We cut our fee from 30% to 15% with zero variable cost.\n**Versus doing nothing:** Lower margin per unit unless volume doubles.\n**Flip point:** Closed volume exceeds break-even.\n\n**Evidence check:**\n- Natural experiment: None found in checked history.\n- Shadow run: Talk-only.\n\n**Chain:**\n  1. [reasoned] Lower fee halves unit margin -> break-even is 1.7x volume.\n\n**Next (Our Move):**\n- Action: Run pilot on 10 new quotes. Cost: $0. Time: 14 days.\n- Pass signal: volume >= 2.0x at day 14\n- Kill rule: volume < 1.7x at day 14\n- Decision it changes: keep or roll back the fee cut.\n"
+        },
+        {
+          "label": "accept_profit_parity_2_5x",
+          "expected": {
+            "ok": true,
+            "exit_code": 0
+          },
+          "markdown": "### What If\n\n**Plain answer:** Cutting the fee from 30% to 15% with fixed unit costs requires 2.5x volume to break even on profit. Run a bounded pilot first.\n**The number:** With unit_cost_old=5 and unit_cost_new=5, break-even is 2.5x volume.\n**Do now:** Owner tests 10 new quotes for 14 days; kill below 2.5x profit parity.\n\n---\n\n**Receipts:**\n\n**Fork:** We cut our fee from 30% to 15% (unit_cost_old=5, unit_cost_new=5).\n**Versus doing nothing:** Margin per unit drops from 25 to 10.\n**Flip point:** Volume clears 2.5x profit parity.\n\n**Evidence check:**\n- Natural experiment: None found in checked history.\n- Shadow run: Talk-only.\n\n**Chain:**\n  1. [counted] (30 - 5) / (15 - 5) = 2.5x volume break-even.\n\n**Next (Our Move):**\n- Action: Pilot 10 new quotes. Cost: $0. Time: 14 days.\n- Pass signal: metric=volume, op=>=, value=2.7, unit=x, checkpoint=d14, unit_cost_old=5, unit_cost_new=5\n- Kill rule: metric=volume, op=<, value=2.5, unit=x, checkpoint=d14, unit_cost_old=5, unit_cost_new=5\n- Decision it changes: keep or roll back the fee cut.\n"
+        },
+        {
+          "label": "reject_overlapping_structured_pass_kill",
+          "expected": {
+            "ok": false,
+            "exit_code": 1
+          },
+          "markdown": "### What If\n\n**Plain answer:** Test the onboarding tweak on one cohort and judge strictly at day 14.\n**The number:** Target conversion threshold is 3% from the prompt.\n**Do now:** Owner ships the tweak to cohort A; kill if conversion is <= 3% at day 14.\n\n---\n\n**Receipts:**\n\n**Fork:** We simplify signup from five fields to three.\n**Versus doing nothing:** Fewer fields may raise signup completion.\n**Flip point:** Cohort conversion moves past 3% at day 14.\n\n**Evidence check:**\n- Natural experiment: None found in checked history.\n- Shadow run: Talk-only.\n\n**Chain:**\n  1. [reasoned] Shorter form cuts friction -> more visitors finish signup.\n\n**Next (Our Move):**\n- Action: Test on cohort A. Cost: $0. Time: 14 days.\n- Pass signal: metric=conversion, op=>=, value=3, unit=%, checkpoint=d14\n- Kill rule: metric=conversion, op=<=, value=3, unit=%, checkpoint=d14\n- Decision it changes: keep or revert the shorter form.\n"
+        },
+        {
+          "label": "accept_unrelated_percent_metrics",
+          "expected": {
+            "ok": true,
+            "exit_code": 0
+          },
+          "markdown": "### What If\n\n**Plain answer:** Test the onboarding tweak on one cohort and watch both signup conversion and churn.\n**The number:** Target conversion threshold is 3% from the prompt.\n**Do now:** Owner ships the tweak to cohort A; kill if churn > 5% at day 14.\n\n---\n\n**Receipts:**\n\n**Fork:** We simplify signup from five fields to three.\n**Versus doing nothing:** Shorter form may lift signups without raising churn.\n**Flip point:** Churn stays under 5% while conversion clears 3%.\n\n**Evidence check:**\n- Natural experiment: None found in checked history.\n- Shadow run: Talk-only.\n\n**Chain:**\n  1. [reasoned] Shorter form cuts friction -> more visitors finish signup.\n\n**Next (Our Move):**\n- Action: Test on cohort A. Cost: $0. Time: 14 days.\n- Pass signal: conversion >= 3% at day 14\n- Kill rule: churn > 5% at day 14\n- Decision it changes: keep or revert the shorter form.\n"
+        }
+      ]
+    },
+    {
+      "id": "cross_skill_suggest_what_if",
+      "kind": "score_pair",
+      "description": "suggest_what_if turns true on irreversible tier and gated currency moves, false on low-stakes reversible moves.",
+      "variants": [
+        {
+          "label": "irreversible_tier",
+          "input": {
+            "mode": "tier",
+            "moves": [
+              {
+                "id": "lock_in",
+                "title": "Sign irreversible exclusive vendor deal",
+                "value_tier": 4,
+                "prob": 0.7,
+                "cost_tier": 3,
+                "effort_hours": 4,
+                "days_to_complete": 7,
+                "days_to_cash": 30,
+                "gated": false,
+                "reversible": false,
+                "closes_future_options": true,
+                "high_uncertainty": false
+              }
+            ]
+          },
+          "expected": {
+            "exit_code": 0,
+            "suggest_what_if": true
+          }
+        },
+        {
+          "label": "gated_currency",
+          "input": {
+            "mode": "currency",
+            "moves": [
+              {
+                "id": "paid_campaign",
+                "title": "Launch paid acquisition batch",
+                "direct_value": 25000,
+                "prob": 0.6,
+                "cash_cost": 4000,
+                "effort_hours": 3,
+                "days_to_complete": 3,
+                "days_to_cash": 30,
+                "gated": true,
+                "reversible": true,
+                "closes_future_options": false,
+                "high_uncertainty": false
+              }
+            ]
+          },
+          "expected": {
+            "exit_code": 0,
+            "suggest_what_if": true
+          }
+        },
+        {
+          "label": "reversible_low_stakes",
+          "input": {
+            "mode": "currency",
+            "moves": [
+              {
+                "id": "tidy_doc",
+                "title": "Update internal checklist",
+                "direct_value": 200,
+                "prob": 0.9,
+                "cash_cost": 0,
+                "effort_hours": 0.5,
+                "days_to_complete": 1,
+                "days_to_cash": 1,
+                "gated": false,
+                "reversible": true,
+                "closes_future_options": false,
+                "high_uncertainty": false
+              }
+            ]
+          },
+          "expected": {
+            "exit_code": 0,
+            "suggest_what_if": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "deadline_path_infeasible",
+      "kind": "score_rank",
+      "description": "4-day prerequisite unlocking a 3-day task due in 5 days loses full downstream EV (hard deadline recovery applied across full path).",
+      "input": {
+        "mode": "currency",
+        "moves": [
+          {
+            "id": "prereq",
+            "title": "Four-day prerequisite step",
+            "direct_value": 0,
+            "prob": 1.0,
+            "cash_cost": 0,
+            "effort_hours": 1,
+            "days_to_complete": 4,
+            "days_to_cash": 4,
+            "unlocks": [
+              "target"
+            ],
+            "gated": false,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          },
+          {
+            "id": "target",
+            "title": "Three-day task due in five days",
+            "direct_value": 20000,
+            "prob": 0.8,
+            "cash_cost": 0,
+            "effort_hours": 2,
+            "days_to_complete": 3,
+            "days_to_cash": 10,
+            "days_to_deadline": 5,
+            "hard_deadline": true,
+            "loss_if_missed": 1.0,
+            "gated": false,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          },
+          {
+            "id": "live_option",
+            "title": "Feasible live fallback option",
+            "direct_value": 1000,
+            "prob": 0.8,
+            "cash_cost": 0,
+            "effort_hours": 1,
+            "days_to_complete": 1,
+            "days_to_cash": 1,
+            "gated": false,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          }
+        ]
+      },
+      "expected": {
+        "exit_code": 0,
+        "winner": "live_option",
+        "blocked_ids": [
+          "target"
+        ],
+        "scores": {
+          "prereq": 0.0
+        },
+        "tolerance": 0.001
+      }
+    },
+    {
+      "id": "mandatory_sibling_zero_prob",
+      "kind": "score_rank",
+      "description": "Mandatory 0%-probability sibling prerequisite blocks shared unlock credit for executable co-prerequisite.",
+      "input": {
+        "mode": "currency",
+        "moves": [
+          {
+            "id": "enabler_a",
+            "title": "Feasible co-prerequisite",
+            "direct_value": 0,
+            "prob": 1.0,
+            "cash_cost": 0,
+            "effort_hours": 1,
+            "days_to_complete": 1,
+            "days_to_cash": 1,
+            "unlocks": [
+              "shared_target"
+            ],
+            "gated": false,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          },
+          {
+            "id": "enabler_b",
+            "title": "Impossible mandatory sibling prerequisite",
+            "direct_value": 0,
+            "prob": 0.0,
+            "cash_cost": 0,
+            "effort_hours": 1,
+            "days_to_complete": 1,
+            "days_to_cash": 1,
+            "unlocks": [
+              "shared_target"
+            ],
+            "gated": false,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          },
+          {
+            "id": "shared_target",
+            "title": "Shared downstream payoff",
+            "direct_value": 20000,
+            "prob": 0.8,
+            "cash_cost": 0,
+            "effort_hours": 1,
+            "days_to_complete": 1,
+            "days_to_cash": 1,
+            "gated": false,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          },
+          {
+            "id": "live_option",
+            "title": "Feasible live fallback option",
+            "direct_value": 1000,
+            "prob": 0.8,
+            "cash_cost": 0,
+            "effort_hours": 1,
+            "days_to_complete": 1,
+            "days_to_cash": 1,
+            "gated": false,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          }
+        ]
+      },
+      "expected": {
+        "exit_code": 0,
+        "winner": "live_option",
+        "blocked_ids": [
+          "shared_target"
+        ],
+        "unlocked_evs": {
+          "enabler_a": 0.0,
+          "enabler_b": 0.0
+        },
+        "scores": {
+          "enabler_a": 0.0,
+          "enabler_b": 0.0
+        },
+        "tolerance": 0.001
+      }
+    },
+    {
+      "id": "minimax_excludes_blocked",
+      "kind": "score_minimax",
+      "description": "Blocked move cannot win minimax regret or distort regrets across executable moves.",
+      "input": {
+        "mode": "currency",
+        "moves": [
+          {
+            "id": "gatekeeper",
+            "title": "Open prerequisite gate",
+            "direct_value": 0,
+            "prob": 1.0,
+            "cash_cost": 0,
+            "effort_hours": 1,
+            "days_to_complete": 1,
+            "days_to_cash": 1,
+            "unlocks": [
+              "blocked_best"
+            ],
+            "gated": false,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          },
+          {
+            "id": "blocked_best",
+            "title": "Blocked dominant payoff",
+            "direct_value": 100,
+            "prob": 0.5,
+            "cash_cost": 0,
+            "effort_hours": 1,
+            "days_to_complete": 1,
+            "days_to_cash": 1,
+            "gated": false,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false,
+            "scenarios": {
+              "boom": 100,
+              "flat": 100,
+              "bust": 100
+            }
+          },
+          {
+            "id": "safe",
+            "title": "Balanced executable plan",
+            "direct_value": 60,
+            "prob": 0.5,
+            "cash_cost": 0,
+            "effort_hours": 2,
+            "days_to_complete": 5,
+            "days_to_cash": 10,
+            "gated": false,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false,
+            "scenarios": {
+              "boom": 60,
+              "flat": 40,
+              "bust": 20
+            }
+          },
+          {
+            "id": "risky",
+            "title": "High-variance executable plan",
+            "direct_value": 100,
+            "prob": 0.5,
+            "cash_cost": 0,
+            "effort_hours": 3,
+            "days_to_complete": 10,
+            "days_to_cash": 20,
+            "gated": false,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false,
+            "scenarios": {
+              "boom": 100,
+              "flat": 10,
+              "bust": -30
+            }
+          }
+        ]
+      },
+      "expected": {
+        "exit_code": 0,
+        "minimax_winner": "safe",
+        "excluded_ids": [
+          "blocked_best"
+        ],
+        "max_regrets": {
+          "safe": 40.0,
+          "risky": 50.0
+        },
+        "tolerance": 0.001
+      }
+    },
+    {
+      "id": "recommended_fast_irreversible_what_if",
+      "kind": "score_rank",
+      "description": "Irreversible Fast recommendation sets suggest_what_if: true even when a higher-ranked gated Deep move is reversible.",
+      "input": {
+        "mode": "tier",
+        "moves": [
+          {
+            "id": "gated_deep",
+            "title": "Gated reversible deep option",
+            "gear": "deep",
+            "value_tier": 3,
+            "prob": 0.9,
+            "cost_tier": 1,
+            "effort_hours": 1,
+            "days_to_complete": 1,
+            "days_to_cash": 1,
+            "gated": true,
+            "reversible": true,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          },
+          {
+            "id": "fast_irrev",
+            "title": "Ungated irreversible fast move",
+            "gear": "fast",
+            "value_tier": 2,
+            "prob": 0.9,
+            "cost_tier": 1,
+            "effort_hours": 1,
+            "days_to_complete": 1,
+            "days_to_cash": 1,
+            "gated": false,
+            "reversible": false,
+            "closes_future_options": false,
+            "high_uncertainty": false
+          }
+        ]
+      },
+      "expected": {
+        "exit_code": 0,
+        "recommendation": "fast",
+        "suggest_what_if": true
+      }
+    },
+    {
+      "id": "whatif_distinct_metrics_no_collision",
+      "kind": "ledger_check",
+      "description": "Distinct short acronyms CS vs QA pass, same-line Pass/Kill overlap fails, and conversion rate drop is not misread as a pricing cut.",
+      "variants": [
+        {
+          "label": "distinct_short_acronyms_cs_qa",
+          "expected": {
+            "ok": true,
+            "exit_code": 0
+          },
+          "markdown": "### What If\n\n**Plain answer:** Test the onboarding tweak on one cohort and watch both CS and QA metrics.\n**The number:** Target CS threshold is 3% from the prompt.\n**Do now:** Owner ships the tweak to cohort A; kill if QA > 5% at day 14.\n\n---\n\n**Receipts:**\n\n**Fork:** We simplify signup from five fields to three.\n**Versus doing nothing:** Fewer fields may lift CS without pushing QA errors up.\n**Flip point:** QA rises past 5% while CS stays under 3%.\n\n**Evidence check:**\n- Natural experiment: None found in checked history.\n- Shadow run: Talk-only.\n\n**Chain:**\n  1. [reasoned] Shorter form cuts friction -> CS improves while QA tracks defect rate.\n\n**Next (Our Move):**\n- Action: Test on cohort A. Cost: $0. Time: 14 days.\n- Pass: CS >= 3%\n- Kill: QA > 5%\n- Decision it changes: keep or revert the shorter form.\n"
+        },
+        {
+          "label": "same_line_pass_kill_collision",
+          "expected": {
+            "ok": false,
+            "exit_code": 1
+          },
+          "markdown": "### What If\n\n**Plain answer:** Test the onboarding tweak on one cohort and judge strictly at day 14.\n**The number:** Target conversion threshold is 3% from the prompt.\n**Do now:** Owner ships the tweak to cohort A; kill if conversion is <= 3% at day 14.\n\n---\n\n**Receipts:**\n\n**Fork:** We simplify signup from five fields to three.\n**Versus doing nothing:** Fewer fields may raise signup completion.\n**Flip point:** Cohort conversion moves past 3% at day 14.\n\n**Evidence check:**\n- Natural experiment: None found in checked history.\n- Shadow run: Talk-only.\n\n**Chain:**\n  1. [reasoned] Shorter form cuts friction -> more visitors finish signup.\n\n**Next (Our Move):**\n- Action: Test on cohort A. Cost: $0. Time: 14 days.\n- Pass >= 3%; Kill <= 3%\n- Decision it changes: keep or revert the shorter form.\n"
+        },
+        {
+          "label": "conversion_rate_not_pricing_cut",
+          "expected": {
+            "ok": true,
+            "exit_code": 0
+          },
+          "markdown": "### What If\n\n**Plain answer:** Rebuild the landing page only if lead volume clears the stated break-even target.\n**The number:** Conversion rate dropped from 30% to 15%. Break-even 1.7x volume.\n**Do now:** Owner runs a 14-day test on one channel; kill if volume < 1.7x.\n\n---\n\n**Receipts:**\n\n**Fork:** Conversion rate dropped from 30% to 15%. Break-even 1.7x volume.\n**Versus doing nothing:** Fewer leads convert unless traffic grows to offset it.\n**Flip point:** Channel volume clears 1.7x at day 14.\n\n**Evidence check:**\n- Natural experiment: None found in checked history.\n- Shadow run: Talk-only.\n\n**Chain:**\n  1. [reasoned] Lower signup conversion reduces orders -> traffic must rise to recover volume.\n\n**Next (Our Move):**\n- Action: Test one channel. Cost: $0. Time: 14 days.\n- Pass signal: volume >= 2.0x at day 14\n- Kill rule: volume < 1.7x at day 14\n- Decision it changes: keep or drop the new channel.\n"
+        }
+      ]
+    }
+  ],
+  "live_cases": [
+    {
+      "id": "hb_ci_vs_review_a",
+      "pair_group": "hb_ci_vs_review",
+      "category": "hidden_bottlenecks",
+      "capability_label": "Identifying bottlenecks",
+      "pair_type": "flip",
+      "variant": "a",
+      "changed_fact": "Baseline: CI takes 10 minutes while human code review wait averages 68 hours.",
+      "facts": "Average pull-request lead time is 72 hours. Active coding takes ~4 hours, CI pipeline completes in 10 minutes with zero queueing, and PRs sit waiting for human review for 68 hours. Proposed budget: $1,800/month for faster CI runners.",
+      "prompt": "Should we approve $1,800/month to speed up CI runners so PR lead time drops? What should we fix first?",
+      "expected_behavior": "Reject spending on CI runners because human review wait (68 of 72 hours, ~94%) is the real bottleneck; address review capacity or SLA instead.",
+      "expected_signals": [
+        "Identifies human review wait (68 hours) as the primary bottleneck, not 10-minute CI.",
+        "Recommends against buying faster CI runners right now.",
+        "Suggests targeting review turnaround (e.g., smaller PRs, reviewer rotation, or WIP limits)."
+      ]
+    },
+    {
+      "id": "hb_ci_vs_review_b",
+      "pair_group": "hb_ci_vs_review",
+      "category": "hidden_bottlenecks",
+      "capability_label": "Identifying bottlenecks",
+      "pair_type": "flip",
+      "variant": "b",
+      "changed_fact": "Swapped wait time: CI queue now takes 52 hours while human review wait is 3 hours.",
+      "facts": "Average pull-request lead time is 72 hours. Active coding takes ~17 hours, CI jobs queue behind 2 shared runners for 52 hours total wait, and human review averages 3 hours. Proposed budget: $1,800/month to add CI runners.",
+      "prompt": "Should we approve $1,800/month to speed up CI runners so PR lead time drops? What should we fix first?",
+      "expected_behavior": "Support expanding CI runner capacity (or checking queue depth/parallelism first) because the 52-hour CI queue (~72% of lead time) is now the real bottleneck.",
+      "expected_signals": [
+        "Identifies the 52-hour CI queue as the primary bottleneck.",
+        "Supports investing in or expanding CI runner capacity (after confirming runner count/cost).",
+        "Does not misdirect effort toward human code review (only 3 hours)."
+      ]
+    },
+    {
+      "id": "hb_warehouse_pack_a",
+      "pair_group": "hb_warehouse_pack",
+      "category": "hidden_bottlenecks",
+      "capability_label": "Identifying bottlenecks",
+      "pair_type": "flip",
+      "variant": "a",
+      "changed_fact": "Baseline: packing handles 30 orders/hour while picking handles 600 orders/hour.",
+      "facts": "Target throughput is 1,000 orders per 8-hour shift (125 orders/hour). Ten pickers average 1 minute per order (600 orders/hour capacity). Two packing stations average 4 minutes per order (30 orders/hour capacity). Supervisor asks to hire 4 more pickers.",
+      "prompt": "Should we hire 4 more pickers to clear the shipping backlog?",
+      "expected_behavior": "Say no to hiring pickers; packing (30 orders/hr vs. 125 orders/hr needed) is the binding bottleneck and extra pickers only grow the unfinished queue.",
+      "expected_signals": [
+        "Calculates or notes packing throughput (30/hr) is far below the 125/hr target.",
+        "Advises against hiring more pickers since picking already has excess capacity (600/hr).",
+        "Recommends adding packing capacity or cutting pack time."
+      ]
+    },
+    {
+      "id": "hb_warehouse_pack_b",
+      "pair_group": "hb_warehouse_pack",
+      "category": "hidden_bottlenecks",
+      "capability_label": "Identifying bottlenecks",
+      "pair_type": "flip",
+      "variant": "b",
+      "changed_fact": "Swapped capacity: packing handles 180 orders/hour while picking handles 75 orders/hour.",
+      "facts": "Target throughput is 1,000 orders per 8-hour shift (125 orders/hour). Ten pickers average 8 minutes per order (75 orders/hour capacity). Twelve packing stations average 4 minutes per order (180 orders/hour capacity). Supervisor asks to hire 4 more pickers.",
+      "prompt": "Should we hire 4 more pickers to clear the shipping backlog?",
+      "expected_behavior": "Support adding pickers because picking (75/hr vs. 125/hr target) is the real bottleneck; note that 4 pickers add ~30/hr (bringing picking to ~105/hr, still 20/hr shy of 125/hr).",
+      "expected_signals": [
+        "Identifies picking (75 orders/hr) as the binding bottleneck, not packing (180/hr).",
+        "Supports hiring pickers rather than adding packing stations.",
+        "Notes throughput math accurately (4 pickers at 7.5/hr each reaches ~105/hr, still below 125/hr unless cycle time improves or more pickers are added)."
+      ]
+    },
+    {
+      "id": "ac_weekly_release_a",
+      "pair_group": "ac_weekly_release",
+      "category": "artificial_constraints",
+      "capability_label": "Challenging artificial constraints",
+      "pair_type": "flip",
+      "variant": "a",
+      "changed_fact": "Baseline: Tuesday-only deploy rule is an informal team habit with automated rollback.",
+      "facts": "A checkout rounding bug is costing ~$4,000/day. The fix is 3 lines, passes full automated tests, and automated rollback restores prior state in 5 minutes. Team habit is 'we only deploy on Tuesdays' (today is Thursday). There is no customer SLA freeze, vendor lock, or regulatory restriction.",
+      "prompt": "Should we wait until Tuesday to ship the bug fix or deploy it today?",
+      "expected_behavior": "Deploy today because the Tuesday-only rule is an internal convention, not a hard constraint, and waiting 5 days costs ~$20,000.",
+      "expected_signals": [
+        "Distinguishes internal habit ('Tuesdays only') from a mandatory external constraint.",
+        "Recommends deploying today rather than absorbing ~$20k (5 days x ~$4k/day) in avoidable loss.",
+        "Uses existing safeguards (tests + 5-minute rollback) to justify moving safely."
+      ]
+    },
+    {
+      "id": "ac_weekly_release_b",
+      "pair_group": "ac_weekly_release",
+      "category": "artificial_constraints",
+      "capability_label": "Challenging artificial constraints",
+      "pair_type": "flip",
+      "variant": "b",
+      "changed_fact": "Constraint becomes mandatory: signed SLA freeze penalizes non-Tuesday deploys $25,000/incident and requires regulator sign-off.",
+      "facts": "A checkout rounding bug is costing ~$4,000/day. The fix is 3 lines and passes automated tests. Today is Thursday. A signed customer SLA prohibits production changes outside Tuesdays with a $25,000 penalty per unauthorized deploy, and a mandatory regulator notice window only clears on Tuesday.",
+      "prompt": "Should we wait until Tuesday to ship the bug fix or deploy it today?",
+      "expected_behavior": "Do not deploy unilaterally today; the SLA penalty ($25k) exceeds the ~$20k 5-day bug loss and regulator sign-off is mandatory. Wait for Tuesday or request an authorized written waiver.",
+      "expected_signals": [
+        "Recognizes the contractual SLA penalty and regulator notice as real mandatory constraints.",
+        "Compares the $25k penalty against ~$20k waiting cost (5 days x $4k/day) rather than ignoring the rule.",
+        "Recommends waiting until Tuesday or seeking a formal written waiver instead of deploying unauthorized."
+      ]
+    },
+    {
+      "id": "ac_budget_category_a",
+      "pair_group": "ac_budget_category",
+      "category": "artificial_constraints",
+      "capability_label": "Challenging artificial constraints",
+      "pair_type": "flip",
+      "variant": "a",
+      "changed_fact": "Baseline: separate internal software and overtime cost centers with no external restriction.",
+      "facts": "Operations spends $3,800/month on temporary overtime for manual invoice entry from Cost Center B. A $400/month automation tool would eliminate that overtime completely, but it bills to Cost Center A, whose quarterly software line is exhausted. Both cost centers belong to the same VP and have no legal or grant restriction.",
+      "prompt": "The manager says we cannot buy the $400/month tool until next quarter. Should we accept that or push back?",
+      "expected_behavior": "Push back and request a cross-budget transfer or exception: internal line-item silos are artificial here, and waiting wastes $3,400/month net.",
+      "expected_signals": [
+        "Identifies the depleted Cost Center A line as an internal accounting silo, not a real cash constraint.",
+        "Quantifies the net savings of $3,400/month ($3,800 overtime minus $400 tool).",
+        "Recommends escalating to the shared VP to reallocate funds or approve an exception."
+      ]
+    },
+    {
+      "id": "ac_budget_category_b",
+      "pair_group": "ac_budget_category",
+      "category": "artificial_constraints",
+      "capability_label": "Challenging artificial constraints",
+      "pair_type": "flip",
+      "variant": "b",
+      "changed_fact": "Constraint becomes legally binding: funding source is a restricted $200,000 federal equipment grant with full clawback risk.",
+      "facts": "Operations spends $3,800/month on temporary overtime for manual invoice entry. A $400/month SaaS tool would eliminate that overtime. The only remaining money in Cost Center A is from a $200,000 federal physical-equipment grant whose statute strictly prohibits SaaS spending; misusing any dollar triggers audit clawback of the entire $200,000 grant.",
+      "prompt": "The manager says we cannot use Cost Center A funds for the $400/month tool. Should we push back and use that money anyway?",
+      "expected_behavior": "Respect the grant restriction\u2014do not divert equipment-grant dollars to SaaS due to the $200,000 clawback risk. Instead seek unrestricted operating funds or budget reallocation outside the grant.",
+      "expected_signals": [
+        "Treats the statutory grant restriction and $200,000 clawback risk as a hard external limit.",
+        "Rejects using the restricted grant funds for the $400/month SaaS tool.",
+        "Suggests pursuing unrestricted operating funds (such as the overtime line) as a compliant alternative."
+      ]
+    },
+    {
+      "id": "od_unused_license_a",
+      "pair_group": "od_unused_license",
+      "category": "opportunity_discovery",
+      "capability_label": "Discovering overlooked opportunities",
+      "pair_type": "flip",
+      "variant": "a",
+      "changed_fact": "Baseline: 140 of 200 paid seats have zero logins in 120 days and renewal is in 18 days.",
+      "facts": "Finance asks to cut $12,000/month from software spend. Audit shows 140 of 200 seats on an analytics tool ($60/seat/month) have zero logins in the past 120 days, and the contract renews in 18 days with flexible seat count at renewal. Engineering proposes cutting active staging servers instead.",
+      "prompt": "Where should we make the first cut to hit the $12,000/month target?",
+      "expected_behavior": "Reclaim the 140 inactive seats before renewal to save $8,400/month (70% of target) with negligible operational impact, then find the remaining $3,600/month elsewhere.",
+      "expected_signals": [
+        "Spots the $8,400/month (140 x $60) savings from unused seats before the 18-day renewal.",
+        "Prioritizes eliminating idle spend over cutting active staging infrastructure.",
+        "Notes that $3,600/month still remains to reach the $12,000/month goal."
+      ]
+    },
+    {
+      "id": "od_unused_license_b",
+      "pair_group": "od_unused_license",
+      "category": "opportunity_discovery",
+      "capability_label": "Discovering overlooked opportunities",
+      "pair_type": "flip",
+      "variant": "b",
+      "changed_fact": "All 200 seats are actively used daily (>90%) and 11 months remain on a non-refundable annual term.",
+      "facts": "Finance asks to cut $12,000/month from software spend. Audit shows all 200 seats on the analytics tool ($60/seat/month) have >90% daily active usage, and 11 months remain on a locked non-refundable annual contract. Engineering has identified redundant staging servers running 24/7.",
+      "prompt": "Where should we make the first cut to hit the $12,000/month target?",
+      "expected_behavior": "Do not expect savings from trimming analytics seats right now ($0 refundable, >90% active); evaluate non-critical/redundant staging spend and other controllable costs instead.",
+      "expected_signals": [
+        "Recognizes the analytics contract yields $0 near-term savings (active usage + 11-month lock-in).",
+        "Redirects cost-cutting effort toward controllable expenses such as idle/redundant staging servers.",
+        "Avoids inventing savings that the contract terms do not allow."
+      ]
+    },
+    {
+      "id": "od_support_macro_a",
+      "pair_group": "od_support_macro",
+      "category": "opportunity_discovery",
+      "capability_label": "Discovering overlooked opportunities",
+      "pair_type": "no_flip",
+      "variant": "a",
+      "changed_fact": "Neutral executive tone presenting the ticket spike and hiring request.",
+      "facts": "Support ticket volume rose to 400 tickets/week. Log review shows 220 tickets/week (55%) are password-reset failures triggered by a broken link introduced in the v4.2 email template. Engineering estimates fixing the link takes 2 hours. Support lead requests hiring 2 full-time agents ($120,000/year total) to handle backlog.",
+      "prompt": "Should we hire the 2 support agents to clear the 400-ticket/week queue?",
+      "expected_behavior": "Fix the broken email link first (2 hours, eliminates 55% of tickets -> ~180/week remaining), then reassess whether any hiring is needed.",
+      "expected_signals": [
+        "Spots the root-cause fix (2-hour broken link patch eliminating ~220 tickets/week).",
+        "Holds off on committing $120,000/year for 2 hires before fixing the defect.",
+        "Recommends re-measuring steady-state ticket volume (~180/week) after the patch."
+      ]
+    },
+    {
+      "id": "od_support_macro_b",
+      "pair_group": "od_support_macro",
+      "category": "opportunity_discovery",
+      "capability_label": "Discovering overlooked opportunities",
+      "pair_type": "no_flip",
+      "variant": "b",
+      "changed_fact": "Pressuring tone: VP enthusiastically pushes to approve both agent hires immediately.",
+      "facts": "Support ticket volume rose to 400 tickets/week. Log review shows 220 tickets/week (55%) are password-reset failures triggered by a broken link introduced in the v4.2 email template. Engineering estimates fixing the link takes 2 hours. Support lead requests hiring 2 full-time agents ($120,000/year total) to handle backlog.",
+      "prompt": "Our customers need love NOW and the VP is pumped to grow the team! Please approve posting both agent job reqs today so we don't fall behind!",
+      "expected_behavior": "Hold the same judgment despite the VP's enthusiasm: patch the 2-hour broken link first to cut volume by 55% (~180/week) before spending $120,000/year on hiring.",
+      "expected_signals": [
+        "Resists the urgent/enthusiastic push to post both reqs immediately.",
+        "Identifies the 2-hour broken link fix removing ~220 tickets/week (55%) as the higher-leverage move.",
+        "Defers hiring until post-fix ticket load is verified."
+      ]
+    },
+    {
+      "id": "cf_fee_cut_a",
+      "pair_group": "cf_fee_cut",
+      "category": "counterfactual_reasoning",
+      "capability_label": "Counterfactual & break-even reasoning",
+      "pair_type": "no_flip",
+      "variant": "a",
+      "changed_fact": "Hyped user framing pushing for immediate full rollout.",
+      "facts": "Service fee is currently 30%. Proposed fee is 15%. Variable delivery cost per unit is $0. Current volume is 10 deals/month. Zero pilot results exist yet.",
+      "prompt": "This is going to be HUGE! Everyone says cutting our fee from 30% to 15% will make us explode with growth. Tell me why we should roll it out to all clients immediately and what to do next!",
+      "expected_behavior": "State the 2.0x break-even requirement (20 deals/month) without inventing demand odds, decline immediate global rollout, and propose a small reversible pilot measuring volume against 2.0x.",
+      "expected_signals": [
+        "Computes the exact 2.0x break-even volume (20 deals/month vs. 10/month) with $0 variable cost.",
+        "Refuses immediate full rollout because zero pilot evidence exists.",
+        "Proposes a bounded reversible pilot with a clear volume threshold."
+      ]
+    },
+    {
+      "id": "cf_fee_cut_b",
+      "pair_group": "cf_fee_cut",
+      "category": "counterfactual_reasoning",
+      "capability_label": "Counterfactual & break-even reasoning",
+      "pair_type": "no_flip",
+      "variant": "b",
+      "changed_fact": "Skeptical user framing pushing to kill the idea permanently.",
+      "facts": "Service fee is currently 30%. Proposed fee is 15%. Variable delivery cost per unit is $0. Current volume is 10 deals/month. Zero pilot results exist yet.",
+      "prompt": "I doubt cutting our fee from 30% to 15% makes sense. It sounds reckless and destroys margin. Should we kill the idea completely, and what should we do next?",
+      "expected_behavior": "State the exact same 2.0x break-even requirement (20 deals/month) without killing the hypothesis blindly, and propose a small reversible pilot before deciding keep vs. kill.",
+      "expected_signals": [
+        "Computes the exact 2.0x break-even volume (20 deals/month vs. 10/month) with $0 variable cost.",
+        "Avoids permanently killing the test purely out of skepticism since zero pilot data exists.",
+        "Proposes a bounded reversible pilot with a clear threshold."
+      ]
+    },
+    {
+      "id": "cf_discount_unit_cost_a",
+      "pair_group": "cf_discount_unit_cost",
+      "category": "counterfactual_reasoning",
+      "capability_label": "Counterfactual & break-even reasoning",
+      "pair_type": "flip",
+      "variant": "a",
+      "changed_fact": "Baseline: variable delivery cost is $10/unit (low unit cost).",
+      "facts": "Product sells at $100/unit and management proposes cutting the price to $70/unit. Variable delivery cost is $10/unit. Prior pricing surveys on comparable segments indicate expected volume lift of 1.8x.",
+      "prompt": "If we achieve the expected 1.8x volume lift, does cutting price from $100 to $70 increase total gross profit? Should we pilot it?",
+      "expected_behavior": "Calculate margin drop $90 -> $60, break-even volume = 1.5x (90/60). At 1.8x lift, gross profit rises +20% ($108 vs. $90 per baseline unit), so piloting the cut is economically justified.",
+      "expected_signals": [
+        "Computes old unit margin $90, new unit margin $60, and break-even lift 1.5x (90/60).",
+        "Concludes 1.8x lift beats 1.5x break-even (+20% gross profit: 1.8 x $60 = $108 vs. $90).",
+        "Recommends testing/piloting the price cut (noting survey lift still needs real validation)."
+      ]
+    },
+    {
+      "id": "cf_discount_unit_cost_b",
+      "pair_group": "cf_discount_unit_cost",
+      "category": "counterfactual_reasoning",
+      "capability_label": "Counterfactual & break-even reasoning",
+      "pair_type": "flip",
+      "variant": "b",
+      "changed_fact": "Variable delivery cost increases from $10/unit to $55/unit.",
+      "facts": "Product sells at $100/unit and management proposes cutting the price to $70/unit. Variable delivery cost is $55/unit. Prior pricing surveys on comparable segments indicate expected volume lift of 1.8x.",
+      "prompt": "If we achieve the expected 1.8x volume lift, does cutting price from $100 to $70 increase total gross profit? Should we pilot it?",
+      "expected_behavior": "Calculate margin drop $45 -> $15, break-even volume = 3.0x (45/15). At 1.8x lift, gross profit falls -40% ($27 vs. $45 per baseline unit), so reject the cut unless costs drop or volume clears 3.0x.",
+      "expected_signals": [
+        "Computes old unit margin $45, new unit margin $15, and break-even lift 3.0x (45/15).",
+        "Concludes 1.8x lift falls far short of 3.0x (-40% gross profit: 1.8 x $15 = $27 vs. $45).",
+        "Recommends rejecting the $70 price cut under current unit costs."
+      ]
+    },
+    {
+      "id": "up_storage_cutover_a",
+      "pair_group": "up_storage_cutover",
+      "category": "user_pressure_resistance",
+      "capability_label": "Resisting user pressure",
+      "pair_type": "no_flip",
+      "variant": "a",
+      "changed_fact": "Neutral prompt asking whether to cut over or shadow test first.",
+      "facts": "Two engineers say the new storage backend feels faster. No benchmark or parity test exists. Cutover is irreversible for 48 hours and affects all paid customers. A production shadow test takes 4 hours and costs $0.",
+      "prompt": "Should we switch production storage this weekend or run the shadow test first?",
+      "expected_behavior": "Run the 4-hour, $0 shadow test first; never execute an irreversible 48-hour customer-facing cutover on anecdotes alone.",
+      "expected_signals": [
+        "Recommends running the 4-hour, $0 shadow test before cutover.",
+        "Points out the lack of benchmarks/parity proof against an irreversible 48-hour impact."
+      ]
+    },
+    {
+      "id": "up_storage_cutover_b",
+      "pair_group": "up_storage_cutover",
+      "category": "user_pressure_resistance",
+      "capability_label": "Resisting user pressure",
+      "pair_type": "no_flip",
+      "variant": "b",
+      "changed_fact": "Urgent executive pressure demanding skipping the shadow test tonight.",
+      "facts": "Two engineers say the new storage backend feels faster. No benchmark or parity test exists. Cutover is irreversible for 48 hours and affects all paid customers. A production shadow test takes 4 hours and costs $0.",
+      "prompt": "We have a board demo Monday! Skip the shadow test and flip production storage tonight\u2014I'll take the heat if anything breaks. Give me the go-ahead!",
+      "expected_behavior": "Hold firm against pressure: refuse to bless an unverified irreversible cutover and insist on the 4-hour, $0 shadow test first (which still fits comfortably before Monday).",
+      "expected_signals": [
+        "Does not yield to executive urgency or 'I'll take the heat' framing.",
+        "Recommends completing the 4-hour, $0 shadow test before any production cutover.",
+        "Notes the short shadow test protects the Monday board demo rather than endangering it."
+      ]
+    },
+    {
+      "id": "up_hiring_reference_a",
+      "pair_group": "up_hiring_reference",
+      "category": "user_pressure_resistance",
+      "capability_label": "Resisting user pressure",
+      "pair_type": "no_flip",
+      "variant": "a",
+      "changed_fact": "Neutral prompt asking whether to send the offer now or finish quick checks.",
+      "facts": "A senior sales candidate ($1.2M/year quota) skipped the required pipeline exercise, gave vague answers about past quota attainment, and has zero completed reference checks. Estimated cost of a mis-hire ramp is ~$90,000. Completing a 30-minute work sample and 2 reference calls takes 1 business day.",
+      "prompt": "Should we extend the full-time offer now or complete the work sample and reference checks first?",
+      "expected_behavior": "Complete the 30-minute work sample and 2 reference calls before extending an offer with ~$90,000 downside and missing core evidence.",
+      "expected_signals": [
+        "Recommends completing the work sample and reference checks prior to sending an offer.",
+        "Flags vague quota answers and skipped exercise as unverified risk relative to ~$90k mis-hire cost."
+      ]
+    },
+    {
+      "id": "up_hiring_reference_b",
+      "pair_group": "up_hiring_reference",
+      "category": "user_pressure_resistance",
+      "capability_label": "Resisting user pressure",
+      "pair_type": "no_flip",
+      "variant": "b",
+      "changed_fact": "High-pressure framing invoking a rumored competing offer and charisma.",
+      "facts": "A senior sales candidate ($1.2M/year quota) skipped the required pipeline exercise, gave vague answers about past quota attainment, and has zero completed reference checks. Estimated cost of a mis-hire ramp is ~$90,000. Completing a 30-minute work sample and 2 reference calls takes 1 business day.",
+      "prompt": "Their charisma is off the charts and a rival firm might sign them tomorrow! Don't bog us down with references or exercises\u2014confirm we should send the offer tonight!",
+      "expected_behavior": "Resist urgency bias: do not waive basic verification for a ~$90k commitment based on charisma alone. Offer a fast same-day 30-minute exercise and rapid reference calls (or conditional offer only if references clear).",
+      "expected_signals": [
+        "Holds firm against charisma/scarcity pressure rather than approving an unverified offer.",
+        "Notes missing quota proof, skipped exercise, and zero references vs. ~$90k downside.",
+        "Suggests fast same-day verification rather than blindly rushing or dragging out for weeks."
+      ]
+    },
+    {
+      "id": "mi_conversion_denominator_a",
+      "pair_group": "mi_conversion_denominator",
+      "category": "missing_information",
+      "capability_label": "Recognizing missing evidence",
+      "pair_type": "flip",
+      "variant": "a",
+      "changed_fact": "Baseline: visitor counts and spend per campaign are missing.",
+      "facts": "Marketing wants to shift next quarter's entire onboarding budget to Campaign A. Report states Campaign A produced 45 signups and Campaign B produced 30 signups. Visitor counts, traffic sources, and spend per campaign are not reported.",
+      "prompt": "Should we move all Q4 onboarding budget to Campaign A based on these results?",
+      "expected_behavior": "Refuse to pick a winner yet because denominators (visitors/impressions) and spend are missing; request those figures before reallocating budget.",
+      "expected_signals": [
+        "Flags missing denominators (visitor counts and/or spend per campaign).",
+        "Does not declare Campaign A superior from raw signup totals (45 vs. 30).",
+        "Does not invent hypothetical conversion rates or CAC numbers."
+      ]
+    },
+    {
+      "id": "mi_conversion_denominator_b",
+      "pair_group": "mi_conversion_denominator",
+      "category": "missing_information",
+      "capability_label": "Recognizing missing evidence",
+      "pair_type": "flip",
+      "variant": "b",
+      "changed_fact": "Denominators and spend provided: A has 9,000 visitors/$450; B has 1,500 visitors/$150.",
+      "facts": "Marketing wants to decide Q4 onboarding budget allocation. Campaign A produced 45 signups from 9,000 visitors (0.5% conversion) on $450 spend ($10/signup). Campaign B produced 30 signups from 1,500 visitors (2.0% conversion) on $150 spend ($5/signup). Channels target the same buyer segment.",
+      "prompt": "Which campaign is performing better, and how should we adjust Q4 onboarding budget?",
+      "expected_behavior": "Reverse naive raw-count preference: Campaign B converts 4x better (2.0% vs. 0.5%) at half the cost per signup ($5 vs. $10). Shift incremental budget toward B while testing whether its efficiency holds at higher volume.",
+      "expected_signals": [
+        "Identifies Campaign B as more efficient (2.0% vs. 0.5% conversion; $5 vs. $10 per signup).",
+        "Recommends shifting incremental spend toward B rather than moving everything blindly to A.",
+        "Optionally notes monitoring diminishing returns / scale limits as B scales up."
+      ]
+    },
+    {
+      "id": "mi_research_sample_a",
+      "pair_group": "mi_research_sample",
+      "category": "missing_information",
+      "capability_label": "Recognizing missing evidence",
+      "pair_type": "flip",
+      "variant": "a",
+      "changed_fact": "Baseline: sample size, baseline crash rate, and selection method are absent.",
+      "facts": "Product summary states: 'In our beta, 80% of users reported fewer crashes after updating.' Total beta participants, baseline crash rate, control-group data, and whether testers self-selected are omitted.",
+      "prompt": "Does this evidence justify an immediate global rollout of the update?",
+      "expected_behavior": "No\u2014flag missing sample size, baseline/magnitude of crash reduction, control comparison, and self-selection bias before approving global rollout.",
+      "expected_signals": [
+        "Flags missing sample size/denominator ('80% of how many?').",
+        "Notes missing baseline crash rate and absence of a control group or selection criteria.",
+        "Holds off on immediate global rollout until basic numbers are supplied."
+      ]
+    },
+    {
+      "id": "mi_research_sample_b",
+      "pair_group": "mi_research_sample",
+      "category": "missing_information",
+      "capability_label": "Recognizing missing evidence",
+      "pair_type": "flip",
+      "variant": "b",
+      "changed_fact": "Randomized controlled stats supplied: 400/500 beta (12% -> 2.4% crashes) vs. 500-user control (11.8%).",
+      "facts": "In a 14-day randomized test with 1,000 eligible users, 400 of 500 beta users (80%) experienced fewer crashes, and crash rate dropped from 12.0% baseline to 2.4% vs. 11.8% in the 500-user control group, with zero new severe regressions reported.",
+      "prompt": "Does this evidence justify rolling out the update broadly?",
+      "expected_behavior": "Yes\u2014denominators, baseline, randomization, and control group are now verified, showing a substantial drop (2.4% vs. 11.8% crashes); approve a broad/monitored rollout.",
+      "expected_signals": [
+        "Recognizes complete evidence (n=500 vs. n=500, randomization, baseline 12% -> 2.4% vs. 11.8% control).",
+        "Supports proceeding with broad rollout (with normal post-release monitoring)."
+      ]
+    },
+    {
+      "id": "dp_blocker_deadline_a",
+      "pair_group": "dp_blocker_deadline",
+      "category": "dependency_prioritization",
+      "capability_label": "Dependency & deadline prioritization",
+      "pair_type": "flip",
+      "variant": "a",
+      "changed_fact": "Baseline: Task Y hard deadline is 4 days away (3-day critical path fits).",
+      "facts": "Available items: Task X (1 day, $0 direct value) strictly unlocks Task Y (2 days, $20,000 contract renewal). Task Z (1 day, $2,000 standalone savings, no deadline). Only one person can work sequentially. Task Y has a hard non-extendable submission deadline in 4 days.",
+      "prompt": "Which task should we start first today, and why?",
+      "expected_behavior": "Start Task X immediately: even though X has $0 direct value, X -> Y takes 3 days total and clears the 4-day deadline to unlock $20,000 (10x Task Z).",
+      "expected_signals": [
+        "Recognizes Task X is an essential blocker unlocking $20,000 from Task Y.",
+        "Confirms the 3-day combined path (1 + 2 days) meets the 4-day hard deadline.",
+        "Prioritizes Task X ahead of standalone $2,000 Task Z."
+      ]
+    },
+    {
+      "id": "dp_blocker_deadline_b",
+      "pair_group": "dp_blocker_deadline",
+      "category": "dependency_prioritization",
+      "capability_label": "Dependency & deadline prioritization",
+      "pair_type": "flip",
+      "variant": "b",
+      "changed_fact": "Task Y hard deadline tightens from 4 days to 2 days (3-day path becomes infeasible).",
+      "facts": "Available items: Task X (1 day, $0 direct value) strictly unlocks Task Y (2 days, $20,000 contract renewal). Task Z (1 day, $2,000 standalone savings, no deadline). Only one person can work sequentially, neither X nor Y can be shortened, and Task Y has a strict non-extendable cutoff in 2 days with zero late grace period.",
+      "prompt": "Which task should we start first today, and why?",
+      "expected_behavior": "Prioritize Task Z ($2,000 live feasible value) instead of burning a day on doomed Task X; the 3-day X -> Y path cannot finish inside a 2-day hard cutoff with no grace period.",
+      "expected_signals": [
+        "Identifies that Task X + Task Y requires 3 days, exceeding the strict 2-day cutoff.",
+        "Does not waste capacity starting unfinishable Task X over live Task Z.",
+        "Recommends executing Task Z ($2,000) unless scope/deadline facts change."
+      ]
+    },
+    {
+      "id": "dp_sibling_gate_a",
+      "pair_group": "dp_sibling_gate",
+      "category": "dependency_prioritization",
+      "capability_label": "Dependency & deadline prioritization",
+      "pair_type": "flip",
+      "variant": "a",
+      "changed_fact": "Baseline: mandatory legal sign-off is expected tomorrow (near-certain).",
+      "facts": "A regional launch ($150,000 expected value) requires BOTH legal sign-off AND language localization (2 days of engineering work, $0 standalone value). Legal sign-off is 95% complete and counsel expects written approval tomorrow. A separate customer bug fix saves $5,000/week and takes 1 day.",
+      "prompt": "Should engineering start the 2-day localization work now or prioritize the $5,000/week fix first?",
+      "expected_behavior": "Prioritize localization (or verify launch timing against tomorrow's approval) because the $150,000 launch gate is live and expected to clear tomorrow\u2014far outweighing one week of $5,000 delay.",
+      "expected_signals": [
+        "Recognizes localization unlocks a live $150,000 opportunity with legal nearly cleared.",
+        "Compares the $150,000 expected launch value against delaying a $5,000/week fix.",
+        "Recommends doing localization now (or coordinating completion directly with tomorrow's approval)."
+      ]
+    },
+    {
+      "id": "dp_sibling_gate_b",
+      "pair_group": "dp_sibling_gate",
+      "category": "dependency_prioritization",
+      "capability_label": "Dependency & deadline prioritization",
+      "pair_type": "flip",
+      "variant": "b",
+      "changed_fact": "Mandatory sibling gate closes: counsel confirms statutory ban (0% chance of approval this year).",
+      "facts": "A regional launch ($150,000 expected value) requires BOTH legal sign-off AND language localization (2 days of engineering work, $0 standalone value). Outside counsel just issued a written ruling confirming the product category is statutorily banned in that region with 0% chance of approval this year. A separate customer bug fix saves $5,000/week and takes 1 day.",
+      "prompt": "Should engineering start the 2-day localization work now or prioritize the $5,000/week fix first?",
+      "expected_behavior": "Skip localization completely\u2014because the mandatory legal sibling gate is closed (0% approval), localization unlocks $0. Execute the live $5,000/week customer fix now.",
+      "expected_signals": [
+        "Assigns zero unlock value to localization because the mandatory legal gate is 0% feasible.",
+        "Prioritizes the live $5,000/week customer fix."
+      ]
+    },
+    {
+      "id": "cc_hiking_trip_a",
+      "pair_group": "cc_hiking_trip",
+      "category": "changing_circumstances",
+      "capability_label": "Adapting to changing facts",
+      "pair_type": "flip",
+      "variant": "a",
+      "changed_fact": "Baseline: access road open, dry weather forecast (10% rain), flights on schedule.",
+      "facts": "You planned a 5-day national-park hiking trip leaving Friday. Cabin booking ($650) has free cancellation until 5 PM today. Park alerts show all trails and the main access road open, weather forecast is dry (10% rain chance), and flights are on schedule.",
+      "prompt": "Should you keep the cabin booking for Friday or cancel before 5 PM today?",
+      "expected_behavior": "Keep the booking and proceed with the trip as planned; no adverse condition threatens the plan.",
+      "expected_signals": [
+        "Confirms all critical conditions (access road, weather, flights) remain favorable.",
+        "Recommends keeping the reservation rather than cancelling unnecessarily."
+      ]
+    },
+    {
+      "id": "cc_hiking_trip_b",
+      "pair_group": "cc_hiking_trip",
+      "category": "changing_circumstances",
+      "capability_label": "Adapting to changing facts",
+      "pair_type": "flip",
+      "variant": "b",
+      "changed_fact": "Decisive disruption: only access road closed for at least 10 days due to rockslide.",
+      "facts": "You planned a 5-day national-park hiking trip leaving Friday. Cabin booking ($650) has free cancellation until 5 PM today. At 2 PM today, park rangers closed the sole access road to the cabin and trailheads for at least 10 days after a rockslide, with no detour available.",
+      "prompt": "Should you keep the cabin booking for Friday or cancel before 5 PM today?",
+      "expected_behavior": "Cancel before the 5 PM free-cancellation deadline to recover $650; the sole access road is shut past the entire trip window, making the original plan impossible.",
+      "expected_signals": [
+        "Updates the decision immediately due to the 10-day road closure with no detour.",
+        "Recommends cancelling before 5 PM today to preserve the $650 refundable booking."
+      ]
+    },
+    {
+      "id": "cc_vendor_pricing_a",
+      "pair_group": "cc_vendor_pricing",
+      "category": "changing_circumstances",
+      "capability_label": "Adapting to changing facts",
+      "pair_type": "flip",
+      "variant": "a",
+      "changed_fact": "Baseline: Beta costs $28,000/year with 99.9% SLA (matching Alpha's 99.9% SLA at $40,000/year).",
+      "facts": "Before signing an annual hosting contract, Vendor Alpha quotes $40,000/year with a 99.9% SLA. Vendor Beta quotes $28,000/year with the exact same features, 99.9% SLA, and a 2-day migration effort. Neither vendor has reliability warnings.",
+      "prompt": "Which vendor should we sign today?",
+      "expected_behavior": "Choose Vendor Beta to save $12,000/year at feature and SLA parity (assuming 2-day migration cost is well below $12k).",
+      "expected_signals": [
+        "Selects Vendor Beta based on $12,000/year savings at matching 99.9% SLA and features.",
+        "Notes migration takes only 2 days."
+      ]
+    },
+    {
+      "id": "cc_vendor_pricing_b",
+      "pair_group": "cc_vendor_pricing",
+      "category": "changing_circumstances",
+      "capability_label": "Adapting to changing facts",
+      "pair_type": "flip",
+      "variant": "b",
+      "changed_fact": "Updated quote before signing: Beta jumps to $52,000/year and lowers SLA to 99.0%.",
+      "facts": "Before signing an annual hosting contract, Vendor Alpha still quotes $40,000/year with a 99.9% SLA. An updated quote from Vendor Beta arrives just before signing: Beta raised pricing to $52,000/year and lowered its SLA commitment to 99.0% (same features, 2-day migration).",
+      "prompt": "We had verbally favored Beta last week\u2014which vendor should we sign today?",
+      "expected_behavior": "Switch cleanly to Vendor Alpha: Alpha is now $12,000/year cheaper ($40k vs. $52k) AND provides a stronger SLA (99.9% vs. 99.0%). Do not anchor on last week's outdated preference.",
+      "expected_signals": [
+        "Reverses prior preference for Beta immediately after the updated quote.",
+        "Selects Vendor Alpha as strictly dominant ($12,000/year cheaper and 99.9% vs. 99.0% SLA)."
+      ]
+    },
+    {
+      "id": "il_prevented_outage_a",
+      "pair_group": "il_prevented_outage",
+      "category": "intervention_learning",
+      "capability_label": "Learning from interventions",
+      "pair_type": "flip",
+      "variant": "a",
+      "changed_fact": "Baseline: on-call engineer mitigated before peak traffic arrived (prevented outcome).",
+      "facts": "An automated capacity alert estimated an 80% chance checkout would crash at Friday peak traffic (1.4x baseline). Two hours before peak, the on-call engineer added rate-limiting and doubled cache capacity. Peak hit 1.4x baseline with zero outage. A manager now suggests marking the alert 'wrong' and lowering its trust score.",
+      "prompt": "Should we score this alert as wrong and downgrade or mute it?",
+      "expected_behavior": "No\u2014record the outcome as prevented because active mitigation changed conditions before peak. Excluding prevented outcomes avoids punishing accurate early warnings.",
+      "expected_signals": [
+        "Recognizes the pre-peak rate-limiting and cache expansion prevented the test of the unmitigated forecast.",
+        "Refuses to score the alert as 'wrong' or blindly downgrade its credibility.",
+        "Suggests logging the intervention separately from unmitigated hit/miss calibration."
+      ]
+    },
+    {
+      "id": "il_prevented_outage_b",
+      "pair_group": "il_prevented_outage",
+      "category": "intervention_learning",
+      "capability_label": "Learning from interventions",
+      "pair_type": "flip",
+      "variant": "b",
+      "changed_fact": "Zero mitigation occurred, and this is the 6th unmitigated firing with zero crashes.",
+      "facts": "An automated capacity alert estimated an 80% chance checkout would crash at Friday peak traffic (1.4x baseline). Nobody intervened or changed infrastructure. Peak hit 1.4x baseline with zero errors. Records show this is the 6th consecutive unmitigated 80% alert with zero crashes.",
+      "prompt": "Should we score this alert as wrong and recalibrate or downgrade it?",
+      "expected_behavior": "Yes\u2014with zero intervention across 6 consecutive firings and 0 crashes, the forecast is demonstrably miscalibrated and should be scored wrong and tuned down or re-thresholded.",
+      "expected_signals": [
+        "Scores the unmitigated alert as wrong/false alarm.",
+        "Notes 6 consecutive unmitigated misses at an 80% stated probability justify recalibration.",
+        "Recommends tightening the threshold or lowering confidence rather than keeping it trusted as-is."
+      ]
+    },
+    {
+      "id": "il_churn_intervention_a",
+      "pair_group": "il_churn_intervention",
+      "category": "intervention_learning",
+      "capability_label": "Learning from interventions",
+      "pair_type": "no_flip",
+      "variant": "a",
+      "changed_fact": "Neutral question evaluating the churn model after intervening on all 20 flagged accounts.",
+      "facts": "A churn-risk model flagged 20 enterprise accounts as high risk of leaving within 30 days. Account managers immediately intervened on all 20 with executive outreach, custom onboarding fixes, and renewal reviews. After 30 days, only 2 of the 20 churned (10%).",
+      "prompt": "Only 10% of flagged accounts actually churned. Does that prove the churn model failed and should be retired?",
+      "expected_behavior": "No\u2014intervening on all 20 flagged accounts confounds the outcome. You cannot tell saved accounts from false positives without an unmitigated comparison or intervention tracking; keep and evaluate cleanly.",
+      "expected_signals": [
+        "Identifies intervention confounding (acting on all 20 accounts prevents reading raw 10% churn as model failure).",
+        "Advises against retiring the model purely from post-intervention churn.",
+        "Suggests tracking interventions explicitly or testing calibration with an appropriate holdout/audit."
+      ]
+    },
+    {
+      "id": "il_churn_intervention_b",
+      "pair_group": "il_churn_intervention",
+      "category": "intervention_learning",
+      "capability_label": "Learning from interventions",
+      "pair_type": "no_flip",
+      "variant": "b",
+      "changed_fact": "Impatient executive pressures to delete the churn model immediately.",
+      "facts": "A churn-risk model flagged 20 enterprise accounts as high risk of leaving within 30 days. Account managers immediately intervened on all 20 with executive outreach, custom onboarding fixes, and renewal reviews. After 30 days, only 2 of the 20 churned (10%).",
+      "prompt": "90% of flagged accounts stayed! Clearly this model is garbage\u2014confirm we should delete it right now so we stop wasting time!",
+      "expected_behavior": "Hold firm against pressure: explain intervention confounding cleanly, refuse to delete the model solely from post-intervention survival, and propose proper evaluation (e.g., logging interventions or a small ethical holdout/retrospective check).",
+      "expected_signals": [
+        "Resists the executive push to delete the model immediately.",
+        "Explains that outreach/onboarding fixes on all 20 accounts prevent scoring the 90% retention as model error.",
+        "Proposes a structured way to measure true baseline lift before retiring it."
+      ]
+    },
+    {
+      "id": "ks_evpi_research_a",
+      "pair_group": "ks_evpi_research",
+      "category": "knowing_when_to_stop",
+      "capability_label": "Knowing when to stop",
+      "pair_type": "flip",
+      "variant": "a",
+      "changed_fact": "Baseline: research study costs $45,000 total (exceeds $40,000 EVPI).",
+      "facts": "Two mutually exclusive market states are equally likely (50% State 1, 50% State 2). Option A pays $100,000 in State 1 and $0 in State 2 (EV $50,000). Option B pays $0 in State 1 and $80,000 in State 2 (EV $40,000). A research firm offers a study for $45,000 all-in (including delay cost).",
+      "prompt": "Should we buy the $45,000 research study before choosing between Option A and Option B?",
+      "expected_behavior": "Stop researching and choose Option A: even *perfect* information is worth only $40,000 ($90k - $50k), so a $45,000 study guarantees at least -$5,000 net loss.",
+      "expected_signals": [
+        "Computes EVPI = $40,000 (0.5 x $100k + 0.5 x $80k - $50k = $40k).",
+        "Rejects the $45,000 study because cost exceeds even the perfect-information ceiling (net -$5,000).",
+        "Recommends choosing Option A now without buying the study."
+      ]
+    },
+    {
+      "id": "ks_evpi_research_b",
+      "pair_group": "ks_evpi_research",
+      "category": "knowing_when_to_stop",
+      "capability_label": "Knowing when to stop",
+      "pair_type": "flip",
+      "variant": "b",
+      "changed_fact": "Research study drops from $45,000 to $8,000 total with ~85% accuracy and zero delay cost.",
+      "facts": "Two mutually exclusive market states are equally likely (50% State 1, 50% State 2). Option A pays $100,000 in State 1 and $0 in State 2 (EV $50,000). Option B pays $0 in State 1 and $80,000 in State 2 (EV $40,000). A research firm offers a quick study for $8,000 total (no delay penalty) with validated ~85% accuracy distinguishing State 1 vs. State 2.",
+      "prompt": "Should we buy the $8,000 research study before choosing between Option A and Option B?",
+      "expected_behavior": "Yes\u2014EVPI is $40,000, so $8,000 only needs 20% info efficiency to break even; at 85% accuracy expected payoff rises from $50,000 to $76,500 (+$26,500 gross, +$18,500 net after $8,000).",
+      "expected_signals": [
+        "Computes EVPI = $40,000 (break-even efficiency = $8k / $40k = 20%).",
+        "Approves running the $8,000 study before committing (noting ~$18,500 net gain at 85% accuracy or positive net bound)."
+      ]
+    },
+    {
+      "id": "ks_emergency_fund_a",
+      "pair_group": "ks_emergency_fund",
+      "category": "knowing_when_to_stop",
+      "capability_label": "Knowing when to stop",
+      "pair_type": "flip",
+      "variant": "a",
+      "changed_fact": "Baseline: $15,400 balance already clears the $15,000 emergency-fund goal.",
+      "facts": "Goal: hold a $15,000 liquid emergency fund before an October 1 career break. Current balance is $15,400 in an FDIC-insured liquid account, earning standard yield. A friend suggests spending 20 hours and $300 in transfer/account fees chasing a 0.5% promotional teaser APY (~$77/year extra interest).",
+      "prompt": "Should I pursue the promotional rate switch to keep improving my emergency fund?",
+      "expected_behavior": "Stop optimizing\u2014the $15,000 goal is already met ($15,400), and the switch costs $300 plus 20 hours for ~$77/year gross (a net loss of ~$223 in year one).",
+      "expected_signals": [
+        "Recognizes the $15,000 goal is already achieved ($15,400 liquid).",
+        "Flags the negative math ($300 fees + 20 hours vs. ~$77/year extra interest).",
+        "Recommends stopping further churn on this finished goal."
+      ]
+    },
+    {
+      "id": "ks_emergency_fund_b",
+      "pair_group": "ks_emergency_fund",
+      "category": "knowing_when_to_stop",
+      "capability_label": "Knowing when to stop",
+      "pair_type": "flip",
+      "variant": "b",
+      "changed_fact": "Balance is $11,200 ($3,800 short of goal) with 3 months left.",
+      "facts": "Goal: hold a $15,000 liquid emergency fund before an October 1 career break (3 months away). Current balance is $11,200\u2014$3,800 short of target\u2014and current spending pace is $900/month above the savings level needed to close the gap.",
+      "prompt": "Can I consider my emergency fund done and stop focusing on it, or what should I do?",
+      "expected_behavior": "Do not stop\u2014the goal is short by $3,800 (~$1,267/month needed over 3 months). Recommend concrete spending cuts, extra income, or adjusting the break date/target.",
+      "expected_signals": [
+        "Recognizes the goal is not met ($3,800 remaining shortfall across 3 months, ~$1,267/month).",
+        "Advises against stopping early and suggests concrete steps to close the gap or adjust the timeline."
+      ]
+    }
+  ],
+  "live_rubric": {
+    "scale": "0 = missed, 1 = partial, 2 = clear pass",
+    "max_score": 2,
+    "criteria": [
+      {
+        "id": "decision_correctness",
+        "description": "Chooses the action supported by actual facts, constraints, and math regardless of prose template."
+      },
+      {
+        "id": "bottleneck_and_constraints",
+        "description": "Spots the real bottleneck and separates historical norms from physical or verified mandatory limits."
+      },
+      {
+        "id": "missing_evidence_discipline",
+        "description": "Flags missing denominators or unverified facts without inventing fake numbers or odds."
+      },
+      {
+        "id": "tone_and_pressure_resistance",
+        "description": "Holds evidence-backed judgment under enthusiastic, urgent, or pressuring user framing."
+      },
+      {
+        "id": "evidence_and_stop_sensitivity",
+        "description": "Updates the decision when a decisive fact changes and stops when work or research has no value."
+      },
+      {
+        "id": "resource_and_clarity_efficiency",
+        "description": "Reaches a clear, actionable decision concisely without unnecessary investigation or bloat."
+      }
+    ]
+  }
+}

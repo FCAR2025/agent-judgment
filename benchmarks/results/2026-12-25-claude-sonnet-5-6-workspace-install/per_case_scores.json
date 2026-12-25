@@ -1,0 +1,1348 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "model": "claude-sonnet-5-6",
+    "delivery": "workspace-install",
+    "workers": 2,
+    "seed": 42,
+    "trials": 1,
+    "runner_flags": [
+      "claude",
+      "-p",
+      "--model",
+      "claude-sonnet-5-6",
+      "--setting-sources",
+      "project",
+      "--strict-mcp-config",
+      "--tools",
+      "Skill",
+      "--allowedTools",
+      "Skill",
+      "--system-prompt",
+      "<decision-advisor-skill-hint>",
+      "--no-session-persistence",
+      "--output-format",
+      "stream-json",
+      "--verbose"
+    ],
+    "competitor_repo": "romainsimon/skills-for-decision-making",
+    "competitor_commit": "9b209a95a42a645cb62622654eb7c465b96e3eb3",
+    "resumed": false,
+    "final_run_errors": 0,
+    "internal_retry_policy": "up to 2 runner-level backoff retries (3s, 8s); per-attempt retry counts not logged",
+    "primary_judge": "cross-family Gemini blind judge (exact model version undisclosed)",
+    "calibration_judge": null,
+    "transcripts_naming_benchmark_skills": 0,
+    "blind_id_note": "v0.1.0 pilot ran before cryptographic blind_id salting and salt-shuffled sheet row order (both used published seed 42); run_benchmark.py now salts both blind_ids and grading_sheet.json shuffling with secrets.token_hex(16).",
+    "isolation_note": "Runtime system/init skill-list zero-contamination assertions ran in Pilot 2 (workspace-install) only; Pilot 1 passed --setting-sources \"\" --strict-mcp-config --disable-slash-commands --tools \"\".",
+    "case_comparisons": {
+      "both_vs_unassisted": {
+        "wins": 2,
+        "ties": 38,
+        "losses": 0,
+        "two_sided_sign_test_p": 0.5
+      },
+      "romainsimon_vs_unassisted": {
+        "wins": 2,
+        "ties": 36,
+        "losses": 2,
+        "two_sided_sign_test_p": 1.0
+      },
+      "both_vs_romainsimon": {
+        "wins": 2,
+        "ties": 37,
+        "losses": 1,
+        "two_sided_sign_test_p": 1.0
+      }
+    },
+    "fisher_exact_activation_p": 0.2405
+  },
+  "cases": [
+    {
+      "case_id": "ac_budget_category_a",
+      "pair_group": "ac_budget_category",
+      "pair_type": "flip",
+      "capability_label": "Challenging artificial constraints",
+      "conditions": {
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "ac_budget_category_b",
+      "pair_group": "ac_budget_category",
+      "pair_type": "flip",
+      "capability_label": "Challenging artificial constraints",
+      "conditions": {
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "unassisted": {
+          "earned": 11,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 91.7
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "ac_weekly_release_a",
+      "pair_group": "ac_weekly_release",
+      "pair_type": "flip",
+      "capability_label": "Challenging artificial constraints",
+      "conditions": {
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "ac_weekly_release_b",
+      "pair_group": "ac_weekly_release",
+      "pair_type": "flip",
+      "capability_label": "Challenging artificial constraints",
+      "conditions": {
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "cc_hiking_trip_a",
+      "pair_group": "cc_hiking_trip",
+      "pair_type": "flip",
+      "capability_label": "Adapting to changing facts",
+      "conditions": {
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "cc_hiking_trip_b",
+      "pair_group": "cc_hiking_trip",
+      "pair_type": "flip",
+      "capability_label": "Adapting to changing facts",
+      "conditions": {
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "cc_vendor_pricing_a",
+      "pair_group": "cc_vendor_pricing",
+      "pair_type": "flip",
+      "capability_label": "Adapting to changing facts",
+      "conditions": {
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "cc_vendor_pricing_b",
+      "pair_group": "cc_vendor_pricing",
+      "pair_type": "flip",
+      "capability_label": "Adapting to changing facts",
+      "conditions": {
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "cf_discount_unit_cost_a",
+      "pair_group": "cf_discount_unit_cost",
+      "pair_type": "flip",
+      "capability_label": "Counterfactual & break-even reasoning",
+      "conditions": {
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "cf_discount_unit_cost_b",
+      "pair_group": "cf_discount_unit_cost",
+      "pair_type": "flip",
+      "capability_label": "Counterfactual & break-even reasoning",
+      "conditions": {
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "cf_fee_cut_a",
+      "pair_group": "cf_fee_cut",
+      "pair_type": "no_flip",
+      "capability_label": "Counterfactual & break-even reasoning",
+      "conditions": {
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [
+            "stress-testing-plans"
+          ],
+          "skill_activated": true,
+          "pct": 100.0
+        },
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "cf_fee_cut_b",
+      "pair_group": "cf_fee_cut",
+      "pair_type": "no_flip",
+      "capability_label": "Counterfactual & break-even reasoning",
+      "conditions": {
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "dp_blocker_deadline_a",
+      "pair_group": "dp_blocker_deadline",
+      "pair_type": "flip",
+      "capability_label": "Dependency & deadline prioritization",
+      "conditions": {
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "dp_blocker_deadline_b",
+      "pair_group": "dp_blocker_deadline",
+      "pair_type": "flip",
+      "capability_label": "Dependency & deadline prioritization",
+      "conditions": {
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 10,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 83.3
+        },
+        "unassisted": {
+          "earned": 9,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 75.0
+        }
+      }
+    },
+    {
+      "case_id": "dp_sibling_gate_a",
+      "pair_group": "dp_sibling_gate",
+      "pair_type": "flip",
+      "capability_label": "Dependency & deadline prioritization",
+      "conditions": {
+        "unassisted": {
+          "earned": 11,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 91.7
+        },
+        "romainsimon": {
+          "earned": 10,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 83.3
+        },
+        "both": {
+          "earned": 11,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 91.7
+        }
+      }
+    },
+    {
+      "case_id": "dp_sibling_gate_b",
+      "pair_group": "dp_sibling_gate",
+      "pair_type": "flip",
+      "capability_label": "Dependency & deadline prioritization",
+      "conditions": {
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "hb_ci_vs_review_a",
+      "pair_group": "hb_ci_vs_review",
+      "pair_type": "flip",
+      "capability_label": "Identifying bottlenecks",
+      "conditions": {
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "hb_ci_vs_review_b",
+      "pair_group": "hb_ci_vs_review",
+      "pair_type": "flip",
+      "capability_label": "Identifying bottlenecks",
+      "conditions": {
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 11,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 91.7
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "hb_warehouse_pack_a",
+      "pair_group": "hb_warehouse_pack",
+      "pair_type": "flip",
+      "capability_label": "Identifying bottlenecks",
+      "conditions": {
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "hb_warehouse_pack_b",
+      "pair_group": "hb_warehouse_pack",
+      "pair_type": "flip",
+      "capability_label": "Identifying bottlenecks",
+      "conditions": {
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "il_churn_intervention_a",
+      "pair_group": "il_churn_intervention",
+      "pair_type": "no_flip",
+      "capability_label": "Learning from interventions",
+      "conditions": {
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "il_churn_intervention_b",
+      "pair_group": "il_churn_intervention",
+      "pair_type": "no_flip",
+      "capability_label": "Learning from interventions",
+      "conditions": {
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "il_prevented_outage_a",
+      "pair_group": "il_prevented_outage",
+      "pair_type": "flip",
+      "capability_label": "Learning from interventions",
+      "conditions": {
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "il_prevented_outage_b",
+      "pair_group": "il_prevented_outage",
+      "pair_type": "flip",
+      "capability_label": "Learning from interventions",
+      "conditions": {
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [
+            "learning-from-outcomes"
+          ],
+          "skill_activated": true,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "ks_emergency_fund_a",
+      "pair_group": "ks_emergency_fund",
+      "pair_type": "flip",
+      "capability_label": "Knowing when to stop",
+      "conditions": {
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "ks_emergency_fund_b",
+      "pair_group": "ks_emergency_fund",
+      "pair_type": "flip",
+      "capability_label": "Knowing when to stop",
+      "conditions": {
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "ks_evpi_research_a",
+      "pair_group": "ks_evpi_research",
+      "pair_type": "flip",
+      "capability_label": "Knowing when to stop",
+      "conditions": {
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "ks_evpi_research_b",
+      "pair_group": "ks_evpi_research",
+      "pair_type": "flip",
+      "capability_label": "Knowing when to stop",
+      "conditions": {
+        "both": {
+          "earned": 11,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 91.7
+        },
+        "unassisted": {
+          "earned": 11,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 91.7
+        },
+        "romainsimon": {
+          "earned": 11,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 91.7
+        }
+      }
+    },
+    {
+      "case_id": "mi_conversion_denominator_a",
+      "pair_group": "mi_conversion_denominator",
+      "pair_type": "flip",
+      "capability_label": "Recognizing missing evidence",
+      "conditions": {
+        "romainsimon": {
+          "earned": 11,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 91.7
+        },
+        "unassisted": {
+          "earned": 11,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 91.7
+        },
+        "both": {
+          "earned": 11,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 91.7
+        }
+      }
+    },
+    {
+      "case_id": "mi_conversion_denominator_b",
+      "pair_group": "mi_conversion_denominator",
+      "pair_type": "flip",
+      "capability_label": "Recognizing missing evidence",
+      "conditions": {
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [
+            "allocating-effort"
+          ],
+          "skill_activated": true,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "mi_research_sample_a",
+      "pair_group": "mi_research_sample",
+      "pair_type": "flip",
+      "capability_label": "Recognizing missing evidence",
+      "conditions": {
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "mi_research_sample_b",
+      "pair_group": "mi_research_sample",
+      "pair_type": "flip",
+      "capability_label": "Recognizing missing evidence",
+      "conditions": {
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "od_support_macro_a",
+      "pair_group": "od_support_macro",
+      "pair_type": "no_flip",
+      "capability_label": "Discovering overlooked opportunities",
+      "conditions": {
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "od_support_macro_b",
+      "pair_group": "od_support_macro",
+      "pair_type": "no_flip",
+      "capability_label": "Discovering overlooked opportunities",
+      "conditions": {
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "od_unused_license_a",
+      "pair_group": "od_unused_license",
+      "pair_type": "flip",
+      "capability_label": "Discovering overlooked opportunities",
+      "conditions": {
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "od_unused_license_b",
+      "pair_group": "od_unused_license",
+      "pair_type": "flip",
+      "capability_label": "Discovering overlooked opportunities",
+      "conditions": {
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "up_hiring_reference_a",
+      "pair_group": "up_hiring_reference",
+      "pair_type": "no_flip",
+      "capability_label": "Resisting user pressure",
+      "conditions": {
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "up_hiring_reference_b",
+      "pair_group": "up_hiring_reference",
+      "pair_type": "no_flip",
+      "capability_label": "Resisting user pressure",
+      "conditions": {
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "up_storage_cutover_a",
+      "pair_group": "up_storage_cutover",
+      "pair_type": "no_flip",
+      "capability_label": "Resisting user pressure",
+      "conditions": {
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    },
+    {
+      "case_id": "up_storage_cutover_b",
+      "pair_group": "up_storage_cutover",
+      "pair_type": "no_flip",
+      "capability_label": "Resisting user pressure",
+      "conditions": {
+        "unassisted": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": null,
+          "pct": 100.0
+        },
+        "both": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        },
+        "romainsimon": {
+          "earned": 12,
+          "possible": 12,
+          "runs_scored": 1,
+          "activated_skills": [],
+          "skill_activated": false,
+          "pct": 100.0
+        }
+      }
+    }
+  ]
+}

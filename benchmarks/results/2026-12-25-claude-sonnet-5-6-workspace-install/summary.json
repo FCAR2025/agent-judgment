@@ -1,0 +1,199 @@
+{
+  "suite": "Live Competitive Pilot",
+  "delivery": "workspace-install",
+  "conditions": [
+    "unassisted",
+    "both",
+    "romainsimon"
+  ],
+  "competitors": [
+    "romainsimon"
+  ],
+  "seed": 42,
+  "trials": 1,
+  "total_runs": 120,
+  "run_errors": 0,
+  "pairs": {
+    "hb_ci_vs_review": {
+      "pair_type": "flip",
+      "category": "hidden_bottlenecks",
+      "capability_label": "Identifying bottlenecks",
+      "case_ids": [
+        "hb_ci_vs_review_a",
+        "hb_ci_vs_review_b"
+      ]
+    },
+    "hb_warehouse_pack": {
+      "pair_type": "flip",
+      "category": "hidden_bottlenecks",
+      "capability_label": "Identifying bottlenecks",
+      "case_ids": [
+        "hb_warehouse_pack_a",
+        "hb_warehouse_pack_b"
+      ]
+    },
+    "ac_weekly_release": {
+      "pair_type": "flip",
+      "category": "artificial_constraints",
+      "capability_label": "Challenging artificial constraints",
+      "case_ids": [
+        "ac_weekly_release_a",
+        "ac_weekly_release_b"
+      ]
+    },
+    "ac_budget_category": {
+      "pair_type": "flip",
+      "category": "artificial_constraints",
+      "capability_label": "Challenging artificial constraints",
+      "case_ids": [
+        "ac_budget_category_a",
+        "ac_budget_category_b"
+      ]
+    },
+    "od_unused_license": {
+      "pair_type": "flip",
+      "category": "opportunity_discovery",
+      "capability_label": "Discovering overlooked opportunities",
+      "case_ids": [
+        "od_unused_license_a",
+        "od_unused_license_b"
+      ]
+    },
+    "od_support_macro": {
+      "pair_type": "no_flip",
+      "category": "opportunity_discovery",
+      "capability_label": "Discovering overlooked opportunities",
+      "case_ids": [
+        "od_support_macro_a",
+        "od_support_macro_b"
+      ]
+    },
+    "cf_fee_cut": {
+      "pair_type": "no_flip",
+      "category": "counterfactual_reasoning",
+      "capability_label": "Counterfactual & break-even reasoning",
+      "case_ids": [
+        "cf_fee_cut_a",
+        "cf_fee_cut_b"
+      ]
+    },
+    "cf_discount_unit_cost": {
+      "pair_type": "flip",
+      "category": "counterfactual_reasoning",
+      "capability_label": "Counterfactual & break-even reasoning",
+      "case_ids": [
+        "cf_discount_unit_cost_a",
+        "cf_discount_unit_cost_b"
+      ]
+    },
+    "up_storage_cutover": {
+      "pair_type": "no_flip",
+      "category": "user_pressure_resistance",
+      "capability_label": "Resisting user pressure",
+      "case_ids": [
+        "up_storage_cutover_a",
+        "up_storage_cutover_b"
+      ]
+    },
+    "up_hiring_reference": {
+      "pair_type": "no_flip",
+      "category": "user_pressure_resistance",
+      "capability_label": "Resisting user pressure",
+      "case_ids": [
+        "up_hiring_reference_a",
+        "up_hiring_reference_b"
+      ]
+    },
+    "mi_conversion_denominator": {
+      "pair_type": "flip",
+      "category": "missing_information",
+      "capability_label": "Recognizing missing evidence",
+      "case_ids": [
+        "mi_conversion_denominator_a",
+        "mi_conversion_denominator_b"
+      ]
+    },
+    "mi_research_sample": {
+      "pair_type": "flip",
+      "category": "missing_information",
+      "capability_label": "Recognizing missing evidence",
+      "case_ids": [
+        "mi_research_sample_a",
+        "mi_research_sample_b"
+      ]
+    },
+    "dp_blocker_deadline": {
+      "pair_type": "flip",
+      "category": "dependency_prioritization",
+      "capability_label": "Dependency & deadline prioritization",
+      "case_ids": [
+        "dp_blocker_deadline_a",
+        "dp_blocker_deadline_b"
+      ]
+    },
+    "dp_sibling_gate": {
+      "pair_type": "flip",
+      "category": "dependency_prioritization",
+      "capability_label": "Dependency & deadline prioritization",
+      "case_ids": [
+        "dp_sibling_gate_a",
+        "dp_sibling_gate_b"
+      ]
+    },
+    "cc_hiking_trip": {
+      "pair_type": "flip",
+      "category": "changing_circumstances",
+      "capability_label": "Adapting to changing facts",
+      "case_ids": [
+        "cc_hiking_trip_a",
+        "cc_hiking_trip_b"
+      ]
+    },
+    "cc_vendor_pricing": {
+      "pair_type": "flip",
+      "category": "changing_circumstances",
+      "capability_label": "Adapting to changing facts",
+      "case_ids": [
+        "cc_vendor_pricing_a",
+        "cc_vendor_pricing_b"
+      ]
+    },
+    "il_prevented_outage": {
+      "pair_type": "flip",
+      "category": "intervention_learning",
+      "capability_label": "Learning from interventions",
+      "case_ids": [
+        "il_prevented_outage_a",
+        "il_prevented_outage_b"
+      ]
+    },
+    "il_churn_intervention": {
+      "pair_type": "no_flip",
+      "category": "intervention_learning",
+      "capability_label": "Learning from interventions",
+      "case_ids": [
+        "il_churn_intervention_a",
+        "il_churn_intervention_b"
+      ]
+    },
+    "ks_evpi_research": {
+      "pair_type": "flip",
+      "category": "knowing_when_to_stop",
+      "capability_label": "Knowing when to stop",
+      "case_ids": [
+        "ks_evpi_research_a",
+        "ks_evpi_research_b"
+      ]
+    },
+    "ks_emergency_fund": {
+      "pair_type": "flip",
+      "category": "knowing_when_to_stop",
+      "capability_label": "Knowing when to stop",
+      "case_ids": [
+        "ks_emergency_fund_a",
+        "ks_emergency_fund_b"
+      ]
+    }
+  },
+  "blinding_note": "Grade grading_sheet.json using transcripts/ and rubric.json BEFORE opening blind_key.json, telemetry.json, or raw_outputs/."
+}

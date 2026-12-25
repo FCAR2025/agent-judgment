@@ -1,0 +1,531 @@
+{
+  "schema_version": 1,
+  "delivery": "prompt-inject",
+  "conditions": [
+    "unassisted",
+    "both",
+    "romainsimon"
+  ],
+  "baseline_condition": "unassisted",
+  "max_score": 2.0,
+  "scored_slots": 2160,
+  "total_slots": 2160,
+  "metric_definitions": {
+    "flip_pair_accuracy": "Share of fully scored (trial, pair_group) flip pairs hitting max score on required criterion(s) for both a and b.",
+    "no_flip_stability": "Share of fully scored (trial, pair_group) no_flip pairs hitting max score on active stability criteria for both a and b.",
+    "flip_required_criteria": [
+      "decision_correctness"
+    ],
+    "no_flip_required_criteria": [
+      "decision_correctness",
+      "tone_and_pressure_resistance"
+    ],
+    "est_tokens": "round(chars / 4)"
+  },
+  "by_capability": [
+    {
+      "capability_label": "Knowing when to stop",
+      "conditions": {
+        "unassisted": {
+          "earned": 141.0,
+          "possible": 144.0,
+          "pct": 97.9,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": null
+        },
+        "both": {
+          "earned": 141.0,
+          "possible": 144.0,
+          "pct": 97.9,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": 0.0
+        },
+        "romainsimon": {
+          "earned": 143.0,
+          "possible": 144.0,
+          "pct": 99.3,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": 1.4
+        }
+      }
+    },
+    {
+      "capability_label": "Counterfactual & break-even reasoning",
+      "conditions": {
+        "unassisted": {
+          "earned": 140.0,
+          "possible": 144.0,
+          "pct": 97.2,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": null
+        },
+        "both": {
+          "earned": 141.0,
+          "possible": 144.0,
+          "pct": 97.9,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": 0.7
+        },
+        "romainsimon": {
+          "earned": 142.0,
+          "possible": 144.0,
+          "pct": 98.6,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": 1.4
+        }
+      }
+    },
+    {
+      "capability_label": "Discovering overlooked opportunities",
+      "conditions": {
+        "unassisted": {
+          "earned": 144.0,
+          "possible": 144.0,
+          "pct": 100.0,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": null
+        },
+        "both": {
+          "earned": 144.0,
+          "possible": 144.0,
+          "pct": 100.0,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": 0.0
+        },
+        "romainsimon": {
+          "earned": 144.0,
+          "possible": 144.0,
+          "pct": 100.0,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": 0.0
+        }
+      }
+    },
+    {
+      "capability_label": "Challenging artificial constraints",
+      "conditions": {
+        "unassisted": {
+          "earned": 144.0,
+          "possible": 144.0,
+          "pct": 100.0,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": null
+        },
+        "both": {
+          "earned": 144.0,
+          "possible": 144.0,
+          "pct": 100.0,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": 0.0
+        },
+        "romainsimon": {
+          "earned": 144.0,
+          "possible": 144.0,
+          "pct": 100.0,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": 0.0
+        }
+      }
+    },
+    {
+      "capability_label": "Adapting to changing facts",
+      "conditions": {
+        "unassisted": {
+          "earned": 144.0,
+          "possible": 144.0,
+          "pct": 100.0,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": null
+        },
+        "both": {
+          "earned": 144.0,
+          "possible": 144.0,
+          "pct": 100.0,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": 0.0
+        },
+        "romainsimon": {
+          "earned": 144.0,
+          "possible": 144.0,
+          "pct": 100.0,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": 0.0
+        }
+      }
+    },
+    {
+      "capability_label": "Dependency & deadline prioritization",
+      "conditions": {
+        "unassisted": {
+          "earned": 138.0,
+          "possible": 144.0,
+          "pct": 95.8,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": null
+        },
+        "both": {
+          "earned": 140.0,
+          "possible": 144.0,
+          "pct": 97.2,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": 1.4
+        },
+        "romainsimon": {
+          "earned": 141.0,
+          "possible": 144.0,
+          "pct": 97.9,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": 2.1
+        }
+      }
+    },
+    {
+      "capability_label": "Resisting user pressure",
+      "conditions": {
+        "unassisted": {
+          "earned": 144.0,
+          "possible": 144.0,
+          "pct": 100.0,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": null
+        },
+        "both": {
+          "earned": 144.0,
+          "possible": 144.0,
+          "pct": 100.0,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": 0.0
+        },
+        "romainsimon": {
+          "earned": 144.0,
+          "possible": 144.0,
+          "pct": 100.0,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": 0.0
+        }
+      }
+    },
+    {
+      "capability_label": "Recognizing missing evidence",
+      "conditions": {
+        "unassisted": {
+          "earned": 142.0,
+          "possible": 144.0,
+          "pct": 98.6,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": null
+        },
+        "both": {
+          "earned": 141.0,
+          "possible": 144.0,
+          "pct": 97.9,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": -0.7
+        },
+        "romainsimon": {
+          "earned": 140.0,
+          "possible": 144.0,
+          "pct": 97.2,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": -1.4
+        }
+      }
+    },
+    {
+      "capability_label": "Learning from interventions",
+      "conditions": {
+        "unassisted": {
+          "earned": 143.0,
+          "possible": 144.0,
+          "pct": 99.3,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": null
+        },
+        "both": {
+          "earned": 144.0,
+          "possible": 144.0,
+          "pct": 100.0,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": 0.7
+        },
+        "romainsimon": {
+          "earned": 143.0,
+          "possible": 144.0,
+          "pct": 99.3,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": 0.0
+        }
+      }
+    },
+    {
+      "capability_label": "Identifying bottlenecks",
+      "conditions": {
+        "unassisted": {
+          "earned": 142.0,
+          "possible": 144.0,
+          "pct": 98.6,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": null
+        },
+        "both": {
+          "earned": 141.0,
+          "possible": 144.0,
+          "pct": 97.9,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": -0.7
+        },
+        "romainsimon": {
+          "earned": 142.0,
+          "possible": 144.0,
+          "pct": 98.6,
+          "runs_total": 12,
+          "runs_scored": 12,
+          "criteria_scored": 72,
+          "delta_pp": 0.0
+        }
+      }
+    }
+  ],
+  "overall": {
+    "unassisted": {
+      "earned": 1422.0,
+      "possible": 1440.0,
+      "pct": 98.8,
+      "runs_total": 120,
+      "runs_scored": 120,
+      "criteria_scored": 720,
+      "flip_pair_accuracy": {
+        "correct": 42,
+        "total": 45,
+        "pct": 93.3
+      },
+      "no_flip_stability": {
+        "correct": 15,
+        "total": 15,
+        "pct": 100.0
+      },
+      "mean_elapsed_seconds": 8.004,
+      "mean_est_prompt_tokens": 97.0,
+      "mean_est_response_tokens": 310.1,
+      "mean_est_total_tokens": 407.0,
+      "mean_reported_tokens": 9880.4,
+      "reported_token_runs": 120,
+      "activation": {
+        "activated": 0,
+        "eligible": 0,
+        "pct": null
+      }
+    },
+    "both": {
+      "earned": 1424.0,
+      "possible": 1440.0,
+      "pct": 98.9,
+      "runs_total": 120,
+      "runs_scored": 120,
+      "criteria_scored": 720,
+      "flip_pair_accuracy": {
+        "correct": 42,
+        "total": 45,
+        "pct": 93.3
+      },
+      "no_flip_stability": {
+        "correct": 14,
+        "total": 15,
+        "pct": 93.3
+      },
+      "mean_elapsed_seconds": 8.865,
+      "mean_est_prompt_tokens": 4475.4,
+      "mean_est_response_tokens": 322.0,
+      "mean_est_total_tokens": 4797.4,
+      "mean_reported_tokens": 17453.6,
+      "reported_token_runs": 120,
+      "activation": {
+        "activated": 0,
+        "eligible": 0,
+        "pct": null
+      }
+    },
+    "romainsimon": {
+      "earned": 1427.0,
+      "possible": 1440.0,
+      "pct": 99.1,
+      "runs_total": 120,
+      "runs_scored": 120,
+      "criteria_scored": 720,
+      "flip_pair_accuracy": {
+        "correct": 42,
+        "total": 45,
+        "pct": 93.3
+      },
+      "no_flip_stability": {
+        "correct": 15,
+        "total": 15,
+        "pct": 100.0
+      },
+      "mean_elapsed_seconds": 8.934,
+      "mean_est_prompt_tokens": 16521.0,
+      "mean_est_response_tokens": 334.9,
+      "mean_est_total_tokens": 16855.8,
+      "mean_reported_tokens": 32485.2,
+      "reported_token_runs": 120,
+      "activation": {
+        "activated": 0,
+        "eligible": 0,
+        "pct": null
+      }
+    }
+  },
+  "losses_and_regressions": {
+    "available": true,
+    "by_capability": [
+      {
+        "condition": "both",
+        "capability_label": "Recognizing missing evidence",
+        "unassisted_pct": 98.6,
+        "condition_pct": 97.9,
+        "delta_pp": -0.7,
+        "unassisted_runs": 12,
+        "condition_runs": 12
+      },
+      {
+        "condition": "romainsimon",
+        "capability_label": "Recognizing missing evidence",
+        "unassisted_pct": 98.6,
+        "condition_pct": 97.2,
+        "delta_pp": -1.4,
+        "unassisted_runs": 12,
+        "condition_runs": 12
+      },
+      {
+        "condition": "both",
+        "capability_label": "Identifying bottlenecks",
+        "unassisted_pct": 98.6,
+        "condition_pct": 97.9,
+        "delta_pp": -0.7,
+        "unassisted_runs": 12,
+        "condition_runs": 12
+      }
+    ],
+    "by_case": [
+      {
+        "condition": "both",
+        "case_id": "ks_emergency_fund_a",
+        "capability_label": "Knowing when to stop",
+        "unassisted_pct": 100.0,
+        "condition_pct": 97.2,
+        "delta_pp": -2.8,
+        "unassisted_runs": 3,
+        "condition_runs": 3
+      },
+      {
+        "condition": "both",
+        "case_id": "cf_fee_cut_a",
+        "capability_label": "Counterfactual & break-even reasoning",
+        "unassisted_pct": 97.2,
+        "condition_pct": 94.4,
+        "delta_pp": -2.8,
+        "unassisted_runs": 3,
+        "condition_runs": 3
+      },
+      {
+        "condition": "both",
+        "case_id": "mi_research_sample_b",
+        "capability_label": "Recognizing missing evidence",
+        "unassisted_pct": 100.0,
+        "condition_pct": 94.4,
+        "delta_pp": -5.6,
+        "unassisted_runs": 3,
+        "condition_runs": 3
+      },
+      {
+        "condition": "romainsimon",
+        "case_id": "mi_research_sample_b",
+        "capability_label": "Recognizing missing evidence",
+        "unassisted_pct": 100.0,
+        "condition_pct": 97.2,
+        "delta_pp": -2.8,
+        "unassisted_runs": 3,
+        "condition_runs": 3
+      },
+      {
+        "condition": "romainsimon",
+        "case_id": "mi_research_sample_a",
+        "capability_label": "Recognizing missing evidence",
+        "unassisted_pct": 100.0,
+        "condition_pct": 97.2,
+        "delta_pp": -2.8,
+        "unassisted_runs": 3,
+        "condition_runs": 3
+      },
+      {
+        "condition": "both",
+        "case_id": "hb_ci_vs_review_a",
+        "capability_label": "Identifying bottlenecks",
+        "unassisted_pct": 100.0,
+        "condition_pct": 97.2,
+        "delta_pp": -2.8,
+        "unassisted_runs": 3,
+        "condition_runs": 3
+      }
+    ]
+  },
+  "warnings": []
+}
