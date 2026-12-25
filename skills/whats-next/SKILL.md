@@ -1,33 +1,34 @@
 ---
 name: whats-next
-description: Use when the user asks "what's next", "whats next", "what next", "what should we do next", "how do we close this out", "genius next steps", "genius moves", "next best steps", or "best next move" at a milestone, pause, or end of a session, chat, terminal, codebase task, pipeline run, email thread, deal, dispute, counsel thread, collection, or negotiation
+description: Use when deciding what to prioritize next, which bottleneck or task to fix first, whether to stop or keep investigating, how to allocate limited time or budget across competing options, or when the user asks "what's next", "whats next", "what next", "what should we do next", "how do we close this out", "genius next steps", or "best next move" on a codebase, project, pipeline, email thread, deal, dispute, counsel thread, collection, or negotiation
 ---
 
 # What's Next & Genius Next Steps
 
-Give one clear recommendation first—in **plain, everyday English**—then show both a **Fast Option** (quickest practical finish) and a **Deep Option** (full clean closeout and hardening). Put paths, scripts, counts, radar telemetry, empty checks, and IDs only at the bottom under **Receipts**. Never invent counts, costs, file contents, or statuses.
+Talk like a calm chief of staff speaking to a busy owner. Use short, active sentences at an 8th-grade reading level. Orient the reader first, pick the best move, and put paths, scripts, counts, telemetry, and IDs only under **Receipts**. Never invent counts, costs, or statuses.
 
 Read [references/wave-contract.md](references/wave-contract.md) for `Standard` audits, `Execute` runs, thinking lenses, and `score_moves.py` rules.
-Read [references/matter-mode.md](references/matter-mode.md) for an email thread, live deal, dispute, counsel thread, collection, or negotiation.
+Read [references/matter-mode.md](references/matter-mode.md) for emails, deals, disputes, counsel threads, collections, or negotiations.
 
 **Not for:** a single task already named word-for-word (just do it).
 
 ## Modes
 
-| Trigger / context | Mode | Discovery | Output |
+| Context | Mode | Discovery | Output |
 | :--- | :--- | :--- | :--- |
-| `"what's next"`, `"close this out"`, `"quick"` (DEFAULT) | **Closeout** | Active session/chat/terminal state; `--fast` radar only if helpful | Recommendation-First contract below |
-| `"propose genius moves"` codebase audit | **Standard** | Full radar (`--save-baseline`) + open every cited file | Plain-English choices first; scores & radar in **Receipts** |
-| `"execute"`, `"build it"`, `"fast"`, `"deep"` | **Execute** | Run approved scope; `--diff` if baseline exists | Run tests/checks and prove deltas |
-| Email, deal, dispute, counsel, collection, negotiation | **Matter** | Read live records first (verbatim quotes; no radar) | [references/matter-mode.md](references/matter-mode.md) rules; plain-English reply |
+| Simple 1-turn question, 1 obvious move | **Direct** | Facts given + cited files | 3–5 plain sentences — no header wall |
+| `"what's next"`, `"close this out"` (DEFAULT) | **Closeout** | Session state; `--fast` radar if useful | Plain-English closeout below |
+| `"propose genius moves"` audit | **Standard** | Full radar (`--save-baseline`) + open files | Plain choices first; scores in **Receipts** |
+| `"execute"`, `"fast"`, `"deep"` | **Execute** | Run approved scope; `--diff` if baseline | Tests/checks and deltas |
+| Deal, dispute, email, counsel, collection | **Matter** | Live records first (verbatim; no radar) | [references/matter-mode.md](references/matter-mode.md) |
 
 ## Scope Gate (Chat-First)
 
-- **Stay in this session:** Focus on what we set out to finish here; skip unrelated queues unless they block this work.
-- **Live queues count:** Open work in a database, CRM, portal, or running job still counts even when a file scan is empty.
-- **Open before citing:** Read every file, queue, or log before quoting numbers; mark anything unopened unchecked. Pass `--focus <relpath>` to bound scans.
-- **Split free vs. paid/live:** Separate `$0.00` reversible work from paid steps (`unit count + cost`, or `NOT STATED`), unverified duration (`time: NOT STATED`), and live external actions (sends, filings, prod writes).
-- **Check if done:** If the goal is already met, recommend **Stop**—do not invent chores.
+- **Stay on this job:** Focus on what we set out to finish; skip unrelated queues unless blocking.
+- **Live queues count:** Open work in a DB, CRM, portal, or running job counts even if a file scan is empty.
+- **Open before citing:** Read every file, queue, or log before quoting; mark unopened items unchecked. Use `--focus <relpath>`.
+- **Free vs. paid/live:** Clearly split free undoable work from spending, sends, filings, or live edits.
+- **Check if done:** If the goal is met, say **Stop**—no busywork.
 
 ```bash
 python3 "<skill-dir>/scripts/genius_radar.py" --workspace <ws> --focus <relpath> --fast
@@ -37,39 +38,44 @@ python3 "<skill-dir>/scripts/score_moves.py" rank moves.json --json
 python3 "<skill-dir>/scripts/score_moves.py" voi decision.json --json
 ```
 
-Use `score_moves.py rank` to compare moves, blockers, or deadlines, and `voi` before buying more research.
+Use `score_moves.py rank` for moves, blockers, or deadlines, and `voi` before buying research.
 
-## Output Contract (Plain English First)
+## Plain-English Output (Adaptive Sizing)
 
-Write everything above **Receipts** in short, active sentences—no jargon, `snake_case`, or tool acronyms.
+Above **Receipts**, use everyday words only. Keep `time: NOT STATED`, `free local run`, `gated backfill`, `blast radius`, `NONE_FOUND`, `snake_case`, and script names strictly under **Receipts**—say `"time unknown"`, `"free"`, `"needs your OK first"`, or `"what could break"`.
 
-- **My Recommendation:** Pick **Fast**, **Deep**, **Stop**, or **Do Nothing** first, with one sentence on why and whether approval is needed.
-- **Fast Option:** Quickest practical win, time (`time: NOT STATED` if unverified) and cost (`$0.00` or exact gate), and **what stays skipped**. *(If only one sensible move exists, say honestly why a second gear adds nothing.)*
-- **Deep Option:** Full finish plus checks and hardening (`time: NOT STATED` if unverified). Split `$0.00` work from paid/live add-ons (with rollback and blast radius). For irreversible, option-closing, high-stakes, or high-uncertainty moves (`suggest_what_if: true`), offer an optional `what-if` stress test first.
-- **Overlooked Adjacent Win** *(optional, max 1)*: Include only a directly related win verified in an opened local file, queue, or record. Omit if none exists.
-- **Not Now / Keep Separate** *(optional)*: Name out-of-scope or deferred large proposals that are neither Fast, Deep, nor an adjacent win so they stay out of this run.
-- **Your Call:** Reply handles (`fast`, `deep`, or `deep + approve <gate>`).
-- **Receipts** *(bottom only)*: File links, counts, `score_moves.py` / `genius_radar.py` summaries, `NONE_FOUND` coverage, ask-vs-answer grid, and deadline table.
+- **Direct (simple question, one clear move):** 3–5 short sentences: what is really going on, best move, why, and what could change it. No header wall.
+- **Closeout / Standard / Matter:**
+  - **Where we stand:** 1–2 plain sentences on what is done and what is still open.
+  - **My recommendation:** Pick **Quick win**, **Full fix**, **Stop**, or **Do nothing**, why it wins in one sentence, and if money or approval is needed.
+  - **Quick win (Fast):** Action, rough time (or `"time unknown"`), cost (`free` or exact `$`), and **what it skips**. *(If only one move makes sense, say why.)*
+  - **Full fix (Deep):** Complete finish, splitting free undoable work from paid/live steps (plus what could break and how to undo). Suggest `what-if` on risky or one-way moves.
+  - **Overlooked win** *(optional, max 1)*: Only a verified related win in an opened record; omit otherwise.
+  - **Not now** *(optional)*: Big separate ideas parked out of this run.
+  - **What I need from you:** One short line (`Nothing — say go`, or `Reply "fast" or "deep"` plus any exact approval).
+  - **Receipts** *(bottom only)*: Links, counts, `score_moves.py` / `genius_radar.py` output, `time: NOT STATED`, `NONE_FOUND`, grid, and deadlines.
 
 ## Guardrails
 
 | Do not | Instead |
 | :--- | :--- |
-| Open with `Mode + scope:`, `files_seen=`, `NONE_FOUND`, or field names | Open with **My Recommendation**; put telemetry in **Receipts**. |
-| Give one list with no Fast vs. Deep choice | Always show **Fast Option** and **Deep Option** (or explain why one fits). |
-| Hide cost, live sends, or irreversible risk | Split `$0.00` from gated steps; suggest `what-if` before risky Deep moves. |
-| Pad with generic tips or unrelated queues | Omit **Overlooked Adjacent Win** unless locally verified. |
+| Dump 6 sections on a simple question | Use **Direct** (3–5 short sentences). |
+| Skip where things stand on a closeout | Open Closeout with **Where we stand**. |
+| Put jargon (`gated`, `blast radius`, `NOT STATED`) up top | Plain words up top; codes in **Receipts**. |
+| Hide cost, live sends, or one-way risk | Split free from approval steps; offer `what-if`. |
 
-## Example
+## Example (Closeout)
 
-> **My Recommendation:** Pick **Deep** (`$0.00` free local run). Retrying 7 timed-out reports and filling 2 missing timezones completes all 36 weekly reports. Approval applies only if you ask for the paid API backfill.
+> **Where we stand:** 29 of 36 weekly reports are built. 7 timed out, and 2 lack timezones.
 >
-> **Fast Option (`time: NOT STATED`, `$0.00`):** Fill 2 missing timezones and stage the 29 built reports. *Skips:* 7 timed-out reports, total check, and optional API backfill.
+> **My recommendation:** Pick the **Full fix** (`free` right here). Retrying those 7 and filling 2 timezones finishes the week cleanly with zero risk.
 >
-> **Deep Option (`time: NOT STATED`, `$0.00` free + gated backfill):** Retry 7 timed-out reports, fill 2 missing timezones, stage all 36 reports, and verify totals. *Optional add-on:* paid API backfill for sparse histories (cost: `NOT STATED`; time: `NOT STATED`).
+> **Quick win (Fast — time unknown, free):** Fill 2 timezones and stage the 29 built reports. *Skips:* 7 retries, total check, and paid backfill.
 >
-> **Not Now / Keep Separate:** Rebuilding the scheduler from scratch—separate project, not needed for this week's publish.
+> **Full fix (Deep — time unknown, free + optional paid add-on):** Retry 7, fill 2 timezones, stage all 36, and verify totals. *Optional:* paid older-history lookups (price not quoted yet; needs your OK first).
 >
-> **Your Call:** Reply `fast`, `deep` (`$0.00` all 36), or `deep + quote backfill`.
+> **Not now:** Rebuilding the scheduler — separate project, not needed this week.
 >
-> **Receipts:** `--fast`: `files_seen=184, data_files_seen=42, depth<=6`; `NONE_FOUND: Vectors 1–3`; `report_runs.jsonl` (36 total: 29 built, 7 `timeout`); `timezone` missing (2 of 29); `score_moves.py rank`: `recommendation=deep`, `fragile=false`, `suggest_what_if=false`.
+> **What I need from you:** Reply `fast` for the quick win, `deep` for all 36 free, or `deep + quote backfill` to price the add-on.
+>
+> **Receipts:** `--fast`: `files_seen=184, data_files_seen=42, depth<=6`; `NONE_FOUND: Vectors 1–3`; `report_runs.jsonl` (36 total: 29 built, 7 `timeout`); `timezone` missing (2 of 29); `time: NOT STATED`; `score_moves.py rank`: `recommendation=deep`, `fragile=false`, `suggest_what_if=false`.

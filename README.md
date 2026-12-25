@@ -77,21 +77,23 @@ Suppose a small service team asks: *"Should we cut our agency fee from 30% to 15
 *(Problems: misses the exact 2x break-even math, buries the recommendation, gives no Fast vs. Deep choice, offers no kill rule, and treats user enthusiasm as evidence.)*
 
 **After (`whats-next` + `what-if`):**
-> **My Recommendation:** Pick **Fast** — keep the 30% fee today and run a two-week test on 10 new quotes against a matched baseline cohort quoted at 30%. No spend or approval is needed (`$0.00`).
+> **Where we stand:** You are weighing a permanent fee cut from 30% to 15% this month to win more deals. We do not yet know your delivery cost per deal or how rivals will react.
 >
-> **Fast Option (~30m setup, `$0.00`):** Offer 15% only to 10 new prospects with zero variable delivery cost. Compare closed deals at day 14 against a matched 10-quote baseline cohort at 30%. Pass if closed volume reaches at least `2.2x` the baseline cohort. Kill below `2.0x`. If volume lands from `2.0x` up to (not including) `2.2x`, call it inconclusive and extend the test 14 days. *Skips:* repricing existing clients and running a rival response clash.
+> **My recommendation:** Go with the **Quick win** (`free` to set up). Keep the 30% fee today and test 15% only on 10 new quotes so you do not cut margin on existing clients before proving demand doubles.
 >
-> **Deep Option (~half day, `$0.00` + approval before live repricing):** Run a blind two-sided stress test on identical checked facts (real unit delivery cost, churn history, and rival fee floor) to find the exact flip point where cutting fees beats holding margin. Log the dated bet before touching live prices. Keep changes scoped to new quotes until day 14 so rollback stays clean.
+> **Quick win (Fast — ~30 min setup, free):** Quote 15% to 10 new prospects only and compare them over 14 days against 10 matched quotes at 30%. Keep going only if close volume hits at least `2.2x` the 30% baseline. Stop below `2.0x`. Between `2.0x` and `2.2x`, extend 14 days. *Skips:* repricing existing clients and running a two-AI debate.
 >
-> **Not Now:** Repricing existing accounts or announcing a permanent rate cut before the pilot clears break-even.
+> **Full fix (Deep — ~half day, free test + your OK before permanent price changes):** Run a blind two-sided stress test on checked costs, churn, and rival fee floors to find the exact break-even point before touching live pricing. Set a reminder bet for day 14 so the test cannot drift.
 >
-> **Your Call:** Reply `fast` to test 10 new quotes against the 30% baseline cohort, or `deep` to run the blind stress test before touching prices.
+> **Not now:** Cutting prices for existing accounts or announcing a permanent rate change before the test clears break-even.
 >
-> **Receipts:** Exact revenue parity for `30% -> 15%` (assuming zero variable delivery cost) is `2.0x` closed volume versus the matched 30% baseline cohort (`Pass >= 2.2x`, `Kill < 2.0x`, `Inconclusive 2.0x–<2.2x -> extend test 14 days`). `genius_radar.py`: not run (pricing question with no local files cited). `score_moves.py rank`: marked live repricing `suggest_what_if: true` (irreversible price anchor). `whatif_ledger.py`: log the 14-day pilot bet (with `--allow-manual-settle` if no daily `settle` job is scheduled); if you later intervene mid-test to save a churning client, record `whatif_ledger.py intervene` and score `prevented` with a required `--intervention` note — prevented warnings stay excluded from hit-rate math while still reporting `prevented_rate` and `worst_case_odds_miss` so crying wolf cannot hide. Unknowns: true variable delivery cost if non-zero, baseline close-rate variance on a 10-quote sample (including zero-close risk), and rival price response.
+> **What I need from you:** Reply `fast` to set up the 10-quote test, or `deep` to run the stress test first.
+>
+> **Receipts:** Exact revenue parity for `30% -> 15%` (assuming zero variable delivery cost) is `2.0x` closed volume versus the matched 30% baseline cohort (`Pass >= 2.2x`, `Kill < 2.0x`, `Inconclusive 2.0x–<2.2x -> extend test 14 days`). `genius_radar.py`: not run (pricing question with no local files cited). `score_moves.py rank`: marked live repricing `suggest_what_if: true` (irreversible price anchor). `whatif_ledger.py`: log the 14-day pilot bet (with `--allow-manual-settle` if no daily `settle` job is scheduled); if you later intervene mid-test to save a churning client, record `whatif_ledger.py intervene` and score `prevented` with a required `--intervention` note. Unknowns: true variable delivery cost if non-zero, baseline close-rate variance on a 10-quote sample (including zero-close risk), and rival price response.
 
 ## Test Your Own Agent
 
-Run the live 4-condition ablation harness against your own CLI agent across `unassisted`, `whats-next`, `what-if`, and `both`—with randomized condition order, blinded transcripts, optional workspace-installed skill delivery, and optional competitor comparison:
+Run the live 4-condition ablation harness against your own CLI agent across `unassisted`, `whats-next`, `what-if`, and `both`—with randomized condition order, blinded transcripts, optional workspace-installed skill delivery, and optional competitor comparison. Use the default 20-pair suite (`benchmarks/scenarios.json`) or the harder 10-pair multi-constraint suite (`--scenarios benchmarks/scenarios_hard.json`) designed to break frontier ceilings:
 
 ```bash
 # Run live evaluation with workspace-installed skills (replace runner command with your agent CLI)
@@ -107,6 +109,8 @@ python3 benchmarks/run_benchmark.py --mode score \
 ```
 
 ### Published v0.1.0 Competitive Pilot Results (Claude Sonnet 5.6)
+
+*These published scorecards measure the **v0.1.0 baseline** (`4787937`) on `benchmarks/scenarios.json` prior to the v0.2 plain-English clarity, adaptive-sizing, intent-trigger, and hard-benchmark (`benchmarks/scenarios_hard.json`) updates; v0.2 live re-runs are pending.*
 
 We ran two blinded competitive pilots on `claude-sonnet-5-6` (`--seed 42`, `--workers 2`, `0` final run errors; single clean pass, internal runner retry counts not logged) comparing `unassisted`, `both` (`whats-next` + `what-if`), and [`romainsimon/skills-for-decision-making`](https://github.com/romainsimon/skills-for-decision-making) pinned at commit `9b209a95a42a645cb62622654eb7c465b96e3eb3` (MIT, 8 skills, external clone never bundled). Transcripts were blind-graded before unblinding by a cross-family Gemini blind judge (exact model version undisclosed); a **systematic** pre-unblinding check on **Pilot 1 only** (every 10th transcript, `n=36`, `216` slots) by `claude-opus-4-6` (same vendor as `claude-sonnet-5-6`) reached **98.6% exact agreement** (`213/216`), **Cohen's kappa `0.565`** (`2` of `5` non-2 slots agreed), and **100.0% within-1** — alongside a **98.6% constant `"always 2"` baseline** showing the ceiling effect.
 

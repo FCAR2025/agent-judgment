@@ -528,13 +528,25 @@ def _hash_runner_files(runner_argv: list[str]) -> list[tuple[str, str]]:
     return hashes
 
 
-def _clear_stale_blind_outputs(out_dir: Path) -> None:
+def _clear_stale_blind_outputs(out_dir: Path, *, clear_checkpoint: bool = False) -> None:
     for sub in ("transcripts", "raw_outputs"):
         target_dir = out_dir / sub
         if target_dir.is_dir():
             for stale in target_dir.glob("blind_*.md"):
                 if stale.is_file():
                     stale.unlink()
+    if clear_checkpoint:
+        ckpt = out_dir / "checkpoint.jsonl"
+        if ckpt.is_file():
+            ckpt.unlink()
+
+
+def _normalize_transcript_mtimes(transcripts_dir: Path) -> None:
+    ts = time.time()
+    if transcripts_dir.is_dir():
+        for path in transcripts_dir.glob("blind_*.md"):
+            if path.is_file():
+                os.utime(path, (ts, ts))
 
 
 def _compute_experiment_fingerprint(
@@ -595,15 +607,15 @@ def _build_live_tasks(
 def _load_or_init_checkpoint(
     ckpt_path: Path | None,
     expected_fp: str,
-) -> tuple[str, dict[str, dict[str, Any]]]:
+) -> tuple[str, dict[str, dict[str, Any]], bool]:
     if ckpt_path is None:
-        return secrets.token_hex(16), {}
+        return secrets.token_hex(16), {}, True
     lines = [ln for ln in ckpt_path.read_text(encoding="utf-8").splitlines() if ln.strip()] if ckpt_path.is_file() else []
     if not lines:
         blind_salt = secrets.token_hex(16)
         meta_row = {"_meta": {"version": 1, "fingerprint": expected_fp, "blind_salt": blind_salt}}
         ckpt_path.write_text(json.dumps(meta_row) + "\n", encoding="utf-8")
-        return blind_salt, {}
+        return blind_salt, {}, True
     try:
         header = json.loads(lines[0])
     except json.JSONDecodeError:
@@ -625,7 +637,7 @@ def _load_or_init_checkpoint(
         outcome = row.get("outcome")
         if isinstance(bid, str) and isinstance(outcome, dict) and outcome.get("returncode") == 0 and not outcome.get("error"):
             cached[bid] = outcome
-    return meta["blind_salt"], cached
+    return meta["blind_salt"], cached, False
 
 
 def _execute_live_tasks(
@@ -723,13 +735,15 @@ def run_live(args: argparse.Namespace, repo_root: Path) -> int:
         expected_fp = _compute_experiment_fingerprint(
             runner_argv, args.delivery, conditions, args.trials, args.seed, args.timeout, scenarios_path, cond_specs
         )
-        blind_salt, cached = _load_or_init_checkpoint(ckpt_path, expected_fp)
+        blind_salt, cached, initialized_fresh = _load_or_init_checkpoint(ckpt_path, expected_fp)
     except (ValueError, json.JSONDecodeError, FileNotFoundError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
     if not args.resume:
-        _clear_stale_blind_outputs(out_dir)
+        _clear_stale_blind_outputs(out_dir, clear_checkpoint=True)
+    elif initialized_fresh:
+        _clear_stale_blind_outputs(out_dir, clear_checkpoint=False)
 
     criteria = data["live_rubric"]["criteria"]
     all_sanitize_targets = list(dict.fromkeys([
@@ -755,6 +769,7 @@ def run_live(args: argparse.Namespace, repo_root: Path) -> int:
         telemetry.append(tel_row)
         grading_sheet.append(grade_row)
 
+    _normalize_transcript_mtimes(transcripts_dir)
     random.Random(f"{blind_salt}:sheet").shuffle(grading_sheet)
     _write_live_artifacts(out_dir, args, data, conditions, competitors, blind_key, telemetry, grading_sheet, run_errors)
     print(f"Live Competitive Pilot complete: {len(blind_key)} runs ({run_errors} errors, delivery={args.delivery}) -> {out_dir}")

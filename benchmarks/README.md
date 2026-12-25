@@ -50,7 +50,7 @@ python3 benchmarks/run_benchmark.py --mode live \
   --out-dir dist/live-pilot
 ```
 
-Use `--workers N` to run independent trials concurrently (default `1`). Pass `--resume` **starting on the first run** for crash-safe incremental saving to `out_dir/checkpoint.jsonl` (transcripts and grading sheets are written after all trials finish); `--resume` stores a per-run cryptographic `blind_salt` plus an experiment fingerprint (`runner`, `delivery`, `conditions`, `trials`, `seed`, `scenarios.json`, and all skill/competitor file hashes) and refuses to resume on any mismatch.
+Use `--workers N` to run independent trials concurrently (default `1`). Pass `--resume` **starting on the first run** for crash-safe incremental saving to `out_dir/checkpoint.jsonl` (transcripts and grading sheets are written after all trials finish); `--resume` stores a per-run cryptographic `blind_salt` plus an experiment fingerprint (`runner_argv`, standalone local file paths in `runner_argv` up to `2 MiB`, `harness_files`, `timeout`, `delivery`, `conditions`, `trials`, `seed`, `scenarios.json`, and all skill/competitor file hashes) and refuses to resume on any mismatch. Note: bare commands resolved via `PATH`, binaries larger than `2 MiB`, and file paths embedded inside `--flag=path` tokens are not content-hashed. On fresh non-`--resume` runs, stale `blind_*.md` files and any old `checkpoint.jsonl` are cleared; on a fresh first `--resume` run with no checkpoint, stale `blind_*.md` files are also cleared. All transcript `mtime` timestamps are normalized to one uniform value after recording so file timestamps cannot leak run order.
 
 2. Compare any external skill file or directory containing `SKILL.md` files without bundling it in this repository (repeatable `--competitor NAME=PATH`):
 
@@ -115,9 +115,15 @@ Per-run telemetry fields recorded in both `blind_key.json` and `telemetry.json`:
 3. **Losses & Regressions vs. `unassisted`** — lists every `(condition, capability_label)` and `(condition, case_id)` where a condition scored strictly lower than `unassisted`.
 4. **Warnings & Uncertainty Notes** — explicitly flags missing `unassisted` baseline, partial grading, runner errors, and small sample sizes (`n < 5` graded runs per cell).
 
-## 3. Scenario Suite (20 Pairs = 40 Live Cases)
+## 3. Scenario Suites
+
+### Baseline Suite: `benchmarks/scenarios.json` (20 Pairs = 40 Live Cases)
 
 All pairs change **one decisive fact** (or user framing for `no_flip` controls) across diverse domains including software, operations, logistics, finance, IT/procurement, support, product, marketing, hiring, research, project management, and personal planning.
+
+### Hard Suite: `benchmarks/scenarios_hard.json` (10 Pairs = 20 Live Cases, v0.2)
+
+Pass `--scenarios benchmarks/scenarios_hard.json` to evaluate noisy, multi-constraint counterfactual pairs covering all 10 canonical capabilities (7 `flip` + 3 `no_flip`): conflicting average vs. p95 traces, mixed real statutory vs. fake historical limits, expired promo backlog vs. qualified demand, step-function pricing cliffs, sunk-cost executive pressure, missing-denominator Simpson's paradox, multi-hop infeasible deadlines, non-material stakeholder noise, dual-intervention confounding, and asymmetric EVPI/EVSI screens. Kept separate from `benchmarks/scenarios.json` so v0.1.0 baselines stay reproducible (live model runs pending).
 
 | # | Category | Capability Label | Pairs (`pair_type`) | Domains |
 | --- | --- | --- | --- | --- |

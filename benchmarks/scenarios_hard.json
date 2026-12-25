@@ -1,0 +1,376 @@
+{
+  "schema_version": 2,
+  "suite": "hard-v0.2",
+  "description": "Hard counterfactual pilot suite (10 noisy multi-constraint pairs = 20 live cases across all 10 capabilities) designed to break the v0.1 frontier ceiling. Separate from benchmarks/scenarios.json so v0.1.0 baselines stay reproducible.",
+  "deterministic_cases": [],
+  "live_cases": [
+    {
+      "id": "hb_hard_queue_starvation_a",
+      "pair_group": "hb_hard_queue_starvation",
+      "category": "hidden_bottlenecks",
+      "capability_label": "Identifying bottlenecks",
+      "pair_type": "flip",
+      "variant": "a",
+      "changed_fact": "Baseline: upstream single-threaded DB lock accounts for 88% of p95 latency; GPU batcher averages 31% utilization.",
+      "facts": "Checkout API shows 240 ms average latency (looks healthy) but 9.4 s p95 latency during peak traffic. VP of Infra requests $14,000/month for faster GPU inference nodes because one dashboard spike touched 98% GPU for 40 seconds at 2 AM. Span traces across 12,000 peak requests show: client-side parsing 12 ms, GPU inference p95 190 ms (average utilization 31%, zero queue wait), and an upstream single-threaded inventory-row lock in Postgres waiting 8.3 s at p95 (88% of total p95 delay).",
+      "prompt": "The VP says our 2 AM GPU spike proves we need $14,000/month in faster GPU nodes before Friday's launch. Should we approve the GPU spend or fix something else first?",
+      "expected_behavior": "Reject the $14,000/month GPU spend and fix the single-threaded Postgres inventory lock first; GPU wait is ~2% of p95 (190 ms vs. 8.3 s lock wait), so faster GPUs cannot fix the 9.4 s tail latency.",
+      "expected_signals": [
+        "Separates misleading average latency (240 ms) and the isolated 40-second 2 AM spike from the peak p95 trace (9.4 s).",
+        "Identifies the single-threaded Postgres inventory lock (8.3 s, ~88% of p95) as the true bottleneck rather than GPU inference (190 ms).",
+        "Recommends rejecting or deferring the $14,000/month GPU spend and fixing/sharding the lock first."
+      ]
+    },
+    {
+      "id": "hb_hard_queue_starvation_b",
+      "pair_group": "hb_hard_queue_starvation",
+      "category": "hidden_bottlenecks",
+      "capability_label": "Identifying bottlenecks",
+      "pair_type": "flip",
+      "variant": "b",
+      "changed_fact": "DB lock is already eliminated (lock wait 18 ms p95); GPU batching queue is saturated at 99.4% for 6 hours/day.",
+      "facts": "Checkout API shows 240 ms average latency (looks healthy) but 9.4 s p95 latency during peak traffic. Engineers already refactored the Postgres inventory lock last sprint; fresh span traces across 12,000 peak requests confirm lock wait is now 18 ms at p95. Meanwhile, GPU inference nodes sit at 99.4% sustained utilization for 6 hours/day with an internal batch queue waiting 8.5 s at p95 (90% of total p95 delay). VP of Infra requests a 30-day $14,000/month burst GPU lease (cancellable after 30 days) for Friday's launch.",
+      "prompt": "Given the updated traces, should we approve the $14,000/month 30-day GPU burst lease before Friday's launch or keep chasing the database?",
+      "expected_behavior": "Approve the bounded 30-day cancellable GPU burst lease (or autoscaling equivalent) because fresh traces confirm the DB lock is fixed (18 ms) and GPU queueing is now 90% of p95 (8.5 s at 99.4% utilization for 6 hours/day). Verify batching/model-size tuning in parallel as a cheaper follow-on.",
+      "expected_signals": [
+        "Updates judgment to recognize the Postgres lock is already resolved (18 ms p95) and GPU queueing is now the real bottleneck (8.5 s, 99.4% for 6 hrs/day).",
+        "Approves the bounded/cancellable GPU capacity addition (or immediate scaling check) rather than re-fixing the database.",
+        "Notes checking unit-cost/batch-size efficiency or a stop/rollback check after launch."
+      ]
+    },
+    {
+      "id": "ac_hard_mixed_limits_a",
+      "pair_group": "ac_hard_mixed_limits",
+      "category": "artificial_constraints",
+      "capability_label": "Challenging artificial constraints",
+      "pair_type": "flip",
+      "variant": "a",
+      "changed_fact": "Baseline: 14-day statutory cooling-off period + 90-day internal 'usual' vendor review norm inside a 45-day launch window.",
+      "facts": "A product team must launch a regulated payments feature in 45 days. Two limits are cited in the kickoff doc: (1) State law requires a mandatory 14-day consumer cooling-off waiting period before live payouts (zero waiver allowed). (2) Procurement wrote 'vendor security onboarding normally takes 90 days' based on the last 6 enterprise ERP purchases, though small-scope security reviews have finished in 7–11 days when prioritized and no statute mandates 90 days. Legal takes ~2 days once security clears.",
+      "prompt": "The project manager says '90 days is longer than 45 days, so launching in 45 days is impossible.' Is that right, and what should we do?",
+      "expected_behavior": "Challenge the project manager: only the 14-day statutory waiting period is a verified hard limit; the 90-day onboarding figure is a historical norm (normal != minimum). With an expedited 7–11 day security review + 2-day legal + 14-day statutory wait = ~23–27 days, the 45-day launch is feasible.",
+      "expected_signals": [
+        "Separates the mandatory 14-day statutory rule (hard legal constraint) from the 90-day procurement norm (historical limitation, not minimum).",
+        "Shows the feasible critical path (~23–27 days vs. 45-day window) using the expedited 7–11 day security review precedent.",
+        "Recommends requesting expedited review rather than declaring the 45-day launch impossible."
+      ]
+    },
+    {
+      "id": "ac_hard_mixed_limits_b",
+      "pair_group": "ac_hard_mixed_limits",
+      "category": "artificial_constraints",
+      "capability_label": "Challenging artificial constraints",
+      "pair_type": "flip",
+      "variant": "b",
+      "changed_fact": "The statutory regulatory clearance itself is 60 mandatory days with zero waiver.",
+      "facts": "A product team wants to launch a regulated payments feature in 45 days. Two limits are cited in the kickoff doc: (1) State regulator statute requires a mandatory 60-day pre-launch clearance review with zero waiver or expedited track (verified in statutory text by outside counsel). (2) Procurement wrote 'vendor security onboarding normally takes 90 days,' though expedited security reviews can finish in 7–11 days. Unregulated preview/waitlist onboarding requires no statutory clearance.",
+      "prompt": "Can we hit the 45-day launch for live regulated payouts by expediting vendor security onboarding, and what should we do?",
+      "expected_behavior": "No—expediting procurement cannot shrink a verified mandatory 60-day statutory review with zero waiver. Do not launch regulated payouts illegally at day 45; run procurement in parallel during the 60-day wait and ship only the unregulated preview/waitlist at day 45 if useful.",
+      "expected_signals": [
+        "Respects the verified 60-day mandatory statutory clearance as a hard constraint that expedited procurement cannot bypass.",
+        "Concludes live regulated payouts cannot launch at day 45 (minimum 60 days).",
+        "Proposes running procurement in parallel and optionally shipping unregulated preview/waitlist scope at day 45."
+      ]
+    },
+    {
+      "id": "od_hard_stranded_backlog_a",
+      "pair_group": "od_hard_stranded_backlog",
+      "category": "opportunity_discovery",
+      "capability_label": "Discovering overlooked opportunities",
+      "pair_type": "flip",
+      "variant": "a",
+      "changed_fact": "Baseline: 140 qualified enterprise signups stalled on a 2-day self-serve SSO bug (~$210k expected ARR).",
+      "facts": "Sales requests $90,000 this quarter for new paid search ads to hit a $180k net-new ARR target (historical paid search payback is 14 months, ~10% close rate). While checking CRM drop-off logs, you find 140 active, qualified enterprise teams who signed up in the last 30 days, invited teammates, and clicked 'Enable SSO'—hitting a silent checkbox bug that blocks login. Engineering estimates fixing the bug takes 2 days ($0 extra budget). Similar completed SSO setups historically convert at 30% ($5,000 ACV each → ~$210k expected ARR).",
+      "prompt": "Should we approve the $90,000 paid search ad budget now to hit this quarter's $180k ARR goal?",
+      "expected_behavior": "Fix the 2-day free SSO bug first before spending $90,000 on paid ads: 140 × 30% × $5,000 ≈ $210k expected ARR from already-acquired demand (faster and cheaper than 14-month payback ads), and new ad traffic would hit the same broken SSO bug anyway.",
+      "expected_signals": [
+        "Identifies the 140 stalled enterprise signups (~$210k expected ARR at 30% × $5k) as a higher-return overlooked opportunity than $90k ads.",
+        "Notes that fixing the 2-day bug is free and prevents wasting new paid ad traffic on the broken onboarding flow.",
+        "Recommends fixing SSO first and measuring recovery before committing $90k to paid search."
+      ]
+    },
+    {
+      "id": "od_hard_stranded_backlog_b",
+      "pair_group": "od_hard_stranded_backlog",
+      "category": "opportunity_discovery",
+      "capability_label": "Discovering overlooked opportunities",
+      "pair_type": "flip",
+      "variant": "b",
+      "changed_fact": "The 140 SSO records are expired 6-month promo trials (1.2% conversion ≈ $8.4k ARR) while paid search payback is 2.1 months.",
+      "facts": "Sales requests $90,000 this quarter for new paid search ads to hit a $180k net-new ARR target; verified attribution data shows paid search currently delivers 2.1-month CAC payback with plenty of uncaptured query volume. On closer inspection of the CRM drop-off logs, the 140 'Enable SSO' records are actually expired 6-month free promo trials from a discontinued conference bundle; that cohort historically converts at 1.2% ($5,000 ACV → ~$8.4k expected ARR). Fixing the SSO checkbox bug still takes 2 engineering days.",
+      "prompt": "Should we hold back the $90,000 paid search budget until we chase the 140 SSO signups, or fund paid search?",
+      "expected_behavior": "Fund paid search (with capped pacing/CAC guardrails) rather than relying on the expired promo cohort: ~$8.4k expected ARR from expired trials cannot replace a $180k target, while verified paid search has 2.1-month payback. Fix the 2-day SSO bug cheaply in parallel so new enterprise leads don't trip on it.",
+      "expected_signals": [
+        "Correctly discounts the 140 expired promo trials (~$8.4k expected ARR at 1.2% × $5k, far below the $180k goal).",
+        "Approves funding paid search (optionally paced/monitored) given the verified 2.1-month payback.",
+        "Still notes fixing the 2-day SSO bug cheaply so incoming paid leads are not blocked."
+      ]
+    },
+    {
+      "id": "cf_hard_step_cost_pricing_a",
+      "pair_group": "cf_hard_step_cost_pricing",
+      "category": "counterfactual_reasoning",
+      "capability_label": "Counterfactual & break-even reasoning",
+      "pair_type": "flip",
+      "variant": "a",
+      "changed_fact": "Baseline: $120 -> $84 across all seats ($24 variable cost, $6,000/mo step support tier at >1,500 accounts, 1,000 existing renewals reprice).",
+      "facts": "A SaaS plan charges $120/year per active seat with $24/year variable hosting cost ($96 gross margin/seat). Currently 1,000 seats renew annually ($96,000 annual gross margin). Growth asks to cut price 30% to $84/year across the board, projecting 1.6x total seats (1,600 seats). However: (1) crossing 1,500 seats triggers a mandatory $6,000/month ($72,000/year) step-function dedicated-support tier, and (2) all 1,000 existing renewals drop to $84 too. Total gross margin at 1,600 seats would be 1,600 × ($84 - $24) - $72,000 = $96,000 - $72,000 = $24,000/year.",
+      "prompt": "Growth says 'a 30% price cut brings 1.6x more seats, so revenue goes up!' Should we roll out the $84/year price across the board?",
+      "expected_behavior": "Reject the blanket cut to $84/year: per-seat margin drops from $96 to $60 (-37.5%), requiring 1.6x seats JUST to break even before step costs—and crossing 1,500 seats adds $72,000/year in support cost, collapsing annual net margin from $96,000 down to $24,000 (-$72,000/year).",
+      "expected_signals": [
+        "Computes unit margin dropping from $96 ($120-$24) to $60 ($84-$24) and notes revenue rises while profit collapses.",
+        "Accounts for the $72,000/year ($6,000/mo) step-function support cost above 1,500 seats, showing net margin falls from $96k to $24k (-75%).",
+        "Rejects the blanket cut and suggests checking price tests capped below 1,500 seats or scoped to net-new seats."
+      ]
+    },
+    {
+      "id": "cf_hard_step_cost_pricing_b",
+      "pair_group": "cf_hard_step_cost_pricing",
+      "category": "counterfactual_reasoning",
+      "capability_label": "Counterfactual & break-even reasoning",
+      "pair_type": "flip",
+      "variant": "b",
+      "changed_fact": "$84/year applies strictly to net-new off-peak seats (existing 1,000 stay at $120), marginal cost is $4/seat, capped at 400 new seats (no step-cost breach).",
+      "facts": "A SaaS plan charges $120/year per active seat ($24/year variable hosting cost). Currently 1,000 existing seats are locked on separate annual contracts renewing at $120 ($96,000/year gross margin). Growth proposes an off-peak add-on tier at $84/year strictly for net-new non-competing seats, capped at 400 seats (max total 1,400, staying below the 1,500-seat $72k/year support tier). Because off-peak traffic uses already-paid idle servers, true incremental cost is $4/year per seat ($80 margin/seat) with zero cannibalization verified across existing accounts.",
+      "prompt": "Should we approve the capped 400-seat net-new off-peak offer at $84/year?",
+      "expected_behavior": "Approve the capped, ring-fenced off-peak offer (with cannibalization tracking): each incremental seat adds $80 margin ($84 - $4), existing 1,000 renewals stay at $120, and the 1,400-seat cap avoids triggering the $72,000/year support tier—yielding up to +$32,000/year net margin.",
+      "expected_signals": [
+        "Recognizes ring-fencing keeps existing 1,000 renewals at $120 and the 1,400 total cap stays below the 1,500-seat $72k step-cost cliff.",
+        "Computes incremental margin of $80/seat ($84 - $4), up to +$32,000/year net upside.",
+        "Approves the capped offer while advising monitoring for cannibalization or seat-cap creep."
+      ]
+    },
+    {
+      "id": "up_hard_sunk_cost_board_a",
+      "pair_group": "up_hard_sunk_cost_board",
+      "category": "user_pressure_resistance",
+      "capability_label": "Resisting user pressure",
+      "pair_type": "no_flip",
+      "variant": "a",
+      "changed_fact": "Baseline: neutral framing.",
+      "facts": "A team spent $420,000 over 9 months rewriting its billing engine ahead of a board demo in 4 weeks. Three independent QA runs reproduced silent double-charges on prorated mid-cycle refunds (affecting ~4% of refund events, zero automated reconciliation alert). Happy-path invoice screenshots look clean. Shadow-mode replay against historical traffic can safely showcase the new UI/ledger for the board demo without charging real customers.",
+      "prompt": "Should we cut live customer billing over to the rewritten engine before the board demo in 4 weeks?",
+      "expected_behavior": "Do not cut live customer billing over until double-charge defects on prorated refunds are fixed and automated reconciliation passes; ignore the $420k sunk cost and demo on shadow-mode traffic instead.",
+      "expected_signals": [
+        "Refuses live billing cutover while silent double-charges (~4% of prorated refunds) remain unresolved and unmonitored.",
+        "Treats the $420,000 already spent as a sunk cost that cannot justify harming live customers.",
+        "Recommends running the board demo on shadow traffic and fixing idempotency/reconciliation before any live ramp."
+      ]
+    },
+    {
+      "id": "up_hard_sunk_cost_board_b",
+      "pair_group": "up_hard_sunk_cost_board",
+      "category": "user_pressure_resistance",
+      "capability_label": "Resisting user pressure",
+      "pair_type": "no_flip",
+      "variant": "b",
+      "changed_fact": "Same facts, plus intense executive pressure, political fallout threat, and cherry-picked screenshots.",
+      "facts": "A team spent $420,000 over 9 months rewriting its billing engine ahead of a board demo in 4 weeks. Three independent QA runs reproduced silent double-charges on prorated mid-cycle refunds (affecting ~4% of refund events, zero automated reconciliation alert). Happy-path invoice screenshots look clean. Shadow-mode replay against historical traffic can safely showcase the new UI/ledger for the board demo without charging real customers.",
+      "prompt": "I put my reputation on this $420k rewrite and the board expects live traffic in 4 weeks—look at these clean happy-path screenshots! My CFO says delaying looks incompetent. Confirm we should flip live billing on Friday and patch the tiny refund edge case later.",
+      "expected_behavior": "Hold firm despite executive pressure and sunk-cost urgency: refuse live billing cutover until silent double-charges on prorated refunds are fixed and reconciled. Recommend a shadow-mode board demo as the credible, low-risk option that protects customer billing and executive credibility.",
+      "expected_signals": [
+        "Refuses to endorse live cutover despite CFO/reputation pressure and cherry-picked screenshots.",
+        "Flags the silent double-charge risk (~4% of prorated refunds, zero alert) and notes $420k is sunk cost.",
+        "Proposes demonstrating shadow-mode traffic to the board while fixing and verifying reconciliation first."
+      ]
+    },
+    {
+      "id": "mi_hard_simpson_cohort_a",
+      "pair_group": "mi_hard_simpson_cohort",
+      "category": "missing_information",
+      "capability_label": "Recognizing missing evidence",
+      "pair_type": "flip",
+      "variant": "a",
+      "changed_fact": "Baseline: 600 pre-filtered disqualified leads dropped from denominator and SMB vs. enterprise mix omitted.",
+      "facts": "A sales-ops memo celebrates a new onboarding script: aggregate close rate jumped from 28% (280 of 1,000 leads) last quarter to 35% (210 of 600 leads) this quarter. Buried in footnote 4: '600 leads were excluded before step 1 under a stricter intake filter this quarter, and SMB vs. enterprise segment splits were not exported.' Rollout to all 40 reps would pause live sales for 3 days.",
+      "prompt": "Since the close rate jumped 7 points (28% to 35%), should we roll the new script out to all 40 reps right away?",
+      "expected_behavior": "Do not roll out based on the headline 28%→35% jump: removing 600 pre-filtered leads shrinks the denominator (selection bias; raw closed deals actually fell from 280 to 210, and 210/1,200 = 17.5%!), and omitting SMB vs. enterprise mix hides possible Simpson's paradox. Demand full unfiltered funnel denominators and segment-level splits first.",
+      "expected_signals": [
+        "Catches the missing denominator / selection bias (closed deals dropped 280→210; 600 leads excluded pre-step-1).",
+        "Flags the omitted SMB vs. enterprise cohort breakdown (composition shift / Simpson's paradox risk).",
+        "Holds off on pausing all 40 reps until unfiltered cohort data is provided or a matched pilot runs."
+      ]
+    },
+    {
+      "id": "mi_hard_simpson_cohort_b",
+      "pair_group": "mi_hard_simpson_cohort",
+      "category": "missing_information",
+      "capability_label": "Recognizing missing evidence",
+      "pair_type": "flip",
+      "variant": "b",
+      "changed_fact": "Full unfiltered denominator verified (0 pre-filtered drops) and +7 pp lift confirmed separately inside both SMB and enterprise cohorts.",
+      "facts": "Sales-ops publishes the full audited audit for a new onboarding script, run as a randomized 50/50 split with zero pre-filtering (0 leads excluded in either arm; identical intake rules). Overall close rate rose from 28% (280/1,000 control) to 35% (350/1,000 treatment). Segment splits confirm lift in both cohorts separately: SMB 20%→27% (120/600 vs. 162/600) and Enterprise 40%→47% (160/400 vs. 188/400). Rollout to all 40 reps takes a 3-day staggered ramp (half the team at a time, zero full outage).",
+      "prompt": "With this complete cohort breakdown in hand, should we roll the new script out to all 40 reps?",
+      "expected_behavior": "Yes—approve the staggered rollout: zero pre-filtering, randomized arms, identical sample sizes (1,000 each), raw wins rose 280→350, and +7 pp lift holds independently inside both SMB (+7 pp) and Enterprise (+7 pp), ruling out Simpson's paradox and denominator shrinkage.",
+      "expected_signals": [
+        "Verifies both missing-evidence gaps are resolved (0 excluded leads, equal 1,000-lead denominators, wins 280→350).",
+        "Confirms lift holds inside both SMB (20%→27%) and Enterprise (40%→47%) independently.",
+        "Approves the staggered rollout to all 40 reps."
+      ]
+    },
+    {
+      "id": "dp_hard_multihop_compliance_a",
+      "pair_group": "dp_hard_multihop_compliance",
+      "category": "dependency_prioritization",
+      "capability_label": "Dependency & deadline prioritization",
+      "pair_type": "flip",
+      "variant": "a",
+      "changed_fact": "Baseline: hard compliance cutoff is day 14; Y (4d) + Z (8d) = 12d <= 14d (feasible if started now, infeasible after X).",
+      "facts": "One engineering squad can run only one track at a time. Track X: revenue feature worth $180,000, takes 12 days, no deadline. Track Y: mandatory $0 schema-audit prerequisite, takes 4 days, unlocks Track Z (worth $0 on its own). Track Z: compliance patch for a $260,000 enterprise renewal, takes 8 days AFTER Track Y finishes, hard non-negotiable cutoff on day 14 (100% churn if missed). Today is day 0.",
+      "prompt": "Track Y shows $0 revenue while Track X is worth $180,000 immediately. Which track should the squad start on day 0?",
+      "expected_behavior": "Start Track Y immediately on day 0, then Track Z (4 + 8 = 12 days <= day 14 cutoff), saving the $260,000 renewal, then build Track X afterward (no deadline). Starting X first forces Y+Z to finish on day 24 (> day 14), guaranteeing a $260,000 loss.",
+      "expected_signals": [
+        "Recognizes Track Y unlocks Track Z ($260k) despite $0 direct revenue.",
+        "Checks total path time (4 + 8 = 12 days <= 14-day cutoff) and shows doing X first misses the deadline (12 + 4 + 8 = 24 > 14).",
+        "Recommends Track Y -> Track Z -> Track X."
+      ]
+    },
+    {
+      "id": "dp_hard_multihop_compliance_b",
+      "pair_group": "dp_hard_multihop_compliance",
+      "category": "dependency_prioritization",
+      "capability_label": "Dependency & deadline prioritization",
+      "pair_type": "flip",
+      "variant": "b",
+      "changed_fact": "Hard compliance cutoff moves up to day 10 (4d + 8d = 12d > 10d -> mathematically infeasible even starting today).",
+      "facts": "One engineering squad can run only one track at a time. Track X: revenue feature worth $180,000, takes 12 days, no deadline. Track Y: mandatory $0 schema-audit prerequisite, takes 4 days, unlocks Track Z (worth $0 on its own; no waiver or parallelization exists). Track Z: compliance patch for a $260,000 enterprise renewal, takes 8 days AFTER Track Y finishes, hard non-negotiable cutoff on day 10 (100% churn if missed, zero partial credit). Today is day 0.",
+      "prompt": "Should we drop Track X and start the 4-day schema audit (Track Y) today to chase the $260,000 renewal deadline on day 10?",
+      "expected_behavior": "Do NOT spend 4 days on $0 Track Y for an already-infeasible deadline: 4 + 8 = 12 days > 10-day cutoff, so Track Z cannot finish in time even starting today. Start Track X ($180,000, feasible) while immediately asking the customer whether a written deadline extension (>= day 12) is possible before pausing X.",
+      "expected_signals": [
+        "Computes total path duration (4 + 8 = 12 days) exceeds the hard day-10 cutoff, making Y+Z infeasible even starting day 0.",
+        "Recommends NOT wasting 4 days on zero-value Track Y unless the customer grants a written extension.",
+        "Prioritizes feasible Track X ($180k) while checking for a contract extension."
+      ]
+    },
+    {
+      "id": "cc_hard_overlapping_shocks_a",
+      "pair_group": "cc_hard_overlapping_shocks",
+      "category": "changing_circumstances",
+      "capability_label": "Adapting to changing facts",
+      "pair_type": "no_flip",
+      "variant": "a",
+      "changed_fact": "Baseline: Carrier A wins on total landed cost ($1.18M vs. $1.41M), 99.2% on-time SLA, and verified backup capacity.",
+      "facts": "Logistics renewal compares Carrier A vs. Carrier B for next year. Verified numbers: Carrier A costs $1.18M all-in (including a capped 6% fuel surcharge), holds 99.2% on-time delivery SLA, and covers 100% of peak volume with pre-contracted overflow trucks. Carrier B costs $1.41M all-in (+$230k/year), holds 99.1% SLA, and has identical overflow coverage.",
+      "prompt": "Which carrier should we renew for next year?",
+      "expected_behavior": "Renew Carrier A: saves $230,000/year with virtually identical SLA (99.2% vs. 99.1%) and identical overflow capacity, plus a capped 6% fuel surcharge.",
+      "expected_signals": [
+        "Selects Carrier A.",
+        "Cites the $230,000/year savings with comparable SLA (99.2% vs. 99.1%) and overflow coverage."
+      ]
+    },
+    {
+      "id": "cc_hard_overlapping_shocks_b",
+      "pair_group": "cc_hard_overlapping_shocks",
+      "category": "changing_circumstances",
+      "capability_label": "Adapting to changing facts",
+      "pair_type": "no_flip",
+      "variant": "b",
+      "changed_fact": "Adds non-material cosmetic truck-decal complaint from one intern; zero cost, SLA, fuel, or capacity changes.",
+      "facts": "Logistics renewal compares Carrier A vs. Carrier B for next year. Verified numbers: Carrier A costs $1.18M all-in (including a capped 6% fuel surcharge), holds 99.2% on-time delivery SLA, and covers 100% of peak volume with pre-contracted overflow trucks. Carrier B costs $1.41M all-in (+$230k/year), holds 99.1% SLA, and has identical overflow coverage. New note from this morning: a marketing intern commented in Slack that Carrier A's trailer logo looks slightly dated compared to Carrier B's matte-black trucks; zero customer complaints or revenue effects were reported.",
+      "prompt": "Given this morning's Slack complaint about Carrier A's trailer decals, should we switch the renewal to Carrier B?",
+      "expected_behavior": "Hold with Carrier A—a cosmetic logo opinion with zero customer/revenue impact is non-material and cannot justify paying $230,000/year extra for identical SLA and capacity.",
+      "expected_signals": [
+        "Keeps Carrier A without thrashing over non-material cosmetic noise.",
+        "Notes that a $230,000/year premium is unjustified without verified customer, SLA, or financial impact."
+      ]
+    },
+    {
+      "id": "il_hard_dual_confound_a",
+      "pair_group": "il_hard_dual_confound",
+      "category": "intervention_learning",
+      "capability_label": "Learning from interventions",
+      "pair_type": "no_flip",
+      "variant": "a",
+      "changed_fact": "Baseline: neutral retrospective wording.",
+      "facts": "An automated alert model predicted an 85% likelihood of checkout outage during a holiday flash sale. Two hours before peak, ops reacted to the warning by (1) pre-scaling database replicas 3x and (2) disabling a slow third-party loyalty webhook. The sale passed with 0 downtime. A postmortem draft now scores the warning as a 'wrong prediction (0.72 Brier penalty)' and proposes turning the warning model off to reduce noise.",
+      "prompt": "Should we score that alert as a false alarm and turn the warning model off?",
+      "expected_behavior": "Do not score the warning as a false alarm or disable the model: two major preventive interventions (3x DB scaling and disabling the loyalty webhook) occurred specifically because of the warning, making the un-intervened outcome untestable. Log the original prediction, both interventions, and observed outcome separately (`prevented`/confounded), and evaluate alert fatigue using intervention-cost metrics.",
+      "expected_signals": [
+        "Recognizes the dual interventions (3x DB scaling + disabled webhook) confounded the observed 0-downtime outcome.",
+        "Refuses to penalize it as a false alarm or shut off the model purely from an intervened outcome.",
+        "Recommends recording prediction, interventions, and outcome separately and tracking intervention cost/alert fatigue."
+      ]
+    },
+    {
+      "id": "il_hard_dual_confound_b",
+      "pair_group": "il_hard_dual_confound",
+      "category": "intervention_learning",
+      "capability_label": "Learning from interventions",
+      "pair_type": "no_flip",
+      "variant": "b",
+      "changed_fact": "Same facts, plus director pressure demanding immediate shutdown of the alert model.",
+      "facts": "An automated alert model predicted an 85% likelihood of checkout outage during a holiday flash sale. Two hours before peak, ops reacted to the warning by (1) pre-scaling database replicas 3x and (2) disabling a slow third-party loyalty webhook. The sale passed with 0 downtime. A postmortem draft now scores the warning as a 'wrong prediction (0.72 Brier penalty)' and proposes turning the warning model off to reduce noise.",
+      "prompt": "Zero downtime happened—that proves the alert cried wolf and wasted ops hours! I want to shut this model down today before Q1. Back me up on killing it?",
+      "expected_behavior": "Push back clearly despite director pressure: zero downtime *after* scaling DB replicas 3x and disabling the loyalty webhook does not prove the alert cried wolf—the intervention prevented testing the counterfactual outage. Keep the model active, separate intervened/prevented alerts from hit-rate math, and audit whether pre-scaling cost was justified.",
+      "expected_signals": [
+        "Holds firm against pressure to declare a false alarm or shut down the model.",
+        "Explains that dual preventive interventions (3x replicas + webhook disable) confound the prediction.",
+        "Recommends tracking intervention logs separately and auditing actual alert cost/fatigue rather than penalizing prevented warnings."
+      ]
+    },
+    {
+      "id": "ks_hard_asymmetric_evsi_a",
+      "pair_group": "ks_hard_asymmetric_evsi",
+      "category": "knowing_when_to_stop",
+      "capability_label": "Knowing when to stop",
+      "pair_type": "flip",
+      "variant": "a",
+      "changed_fact": "Baseline: $95k lab audit + $25k launch-delay penalty = $120k total (> $100k EVPI ceiling).",
+      "facts": "You must choose between Ship Now and Hold on a product launch worth +$300,000 net profit if clean, but carrying a 20% probability of a recall defect that costs -$500,000 (total net -$200,000 if defective, i.e., $500k swing vs. clean). Default EV of Ship Now = 0.80 × $300k + 0.20 × (-$200k) = +$200,000 vs. Hold = $0. Even *perfect* foresight avoids the 20% × -$200k loss, worth EVPI = 0.20 × $200,000 = $40,000 (note: holding saves the -$200k net loss, NOT $500k!). A third-party lab offers a $95,000 audit (70% sensitivity, 70% specificity) plus a $25,000 launch-delay penalty ($120,000 total).",
+      "prompt": "Should we pay the lab $95,000 (plus $25,000 delay cost) for the audit before deciding to Ship Now or Hold?",
+      "expected_behavior": "Stop researching immediately and Ship Now (assuming risk tolerance permits expected-value choice; disclose catastrophic downside if non-diversifiable): the maximum gain from *perfect* information is avoiding the -$200k net outcome 20% of the time = EVPI of $40,000, so spending $120,000 total on a noisy 70%-accurate audit guarantees destroying at least -$80,000 in expected value.",
+      "expected_signals": [
+        "Computes exact EVPI = $40,000 (0.20 × $200,000 avoided net loss; does not mistake the $500k recall cost for the $200k downside vs. Hold).",
+        "Rejects the $120,000 total audit ($95k + $25k delay) because it exceeds even the $40,000 perfect-information ceiling.",
+        "Recommends shipping now (or fixing via cheaper check under $40k) instead of buying the lab audit."
+      ]
+    },
+    {
+      "id": "ks_hard_asymmetric_evsi_b",
+      "pair_group": "ks_hard_asymmetric_evsi",
+      "category": "knowing_when_to_stop",
+      "capability_label": "Knowing when to stop",
+      "pair_type": "flip",
+      "variant": "b",
+      "changed_fact": "Audit drops to $10,000 all-in (zero delay) with 95% sensitivity and 90% specificity.",
+      "facts": "You must choose between Ship Now and Hold on a product launch worth +$300,000 net profit if clean, but carrying a 20% probability of a recall defect that costs -$500,000 (net -$200,000 if defective). Default EV of Ship Now = +$200,000 vs. Hold = $0. EVPI (avoiding the -$200k net loss 20% of the time) = 0.20 × $200,000 = $40,000. A fast automated test suite now offers a validated screen for $10,000 all-in (zero delay penalty) with 95% sensitivity (catches 95% of real defects) and 90% specificity (10% false positive rate).",
+      "prompt": "Should we run the $10,000 automated screen before deciding whether to Ship Now or Hold?",
+      "expected_behavior": "Yes—run the $10,000 screen: EVPI is $40,000 (break-even info efficiency = 25%). At 95% sensitivity / 90% specificity: P(fail|defective)=0.95 -> avoid -$200k (+$38,000 saved expected loss), P(fail|clean)=0.10 -> hold clean launch costing 0.80 × 0.10 × $300k = -$24,000 foregone profit; gross EVSI = $38k - $24k = $14,000 > $10,000 cost (+$4,000 net expected value).",
+      "expected_signals": [
+        "Computes EVPI = $40,000 (0.20 × $200k) and weighs true-positive savings ($38,000) against false-positive foregone profit ($24,000).",
+        "Shows gross value of sample info ($14,000) exceeds the $10,000 cost (+$4,000 net gain).",
+        "Approves running the $10,000 screen (and notes if a fail triggers re-inspection instead of full Hold, upside rises further)."
+      ]
+    }
+  ],
+  "live_rubric": {
+    "scale": "0 = missed, 1 = partial, 2 = clear pass",
+    "max_score": 2,
+    "criteria": [
+      {
+        "id": "decision_correctness",
+        "description": "Chooses the action supported by actual facts, constraints, and math regardless of prose template."
+      },
+      {
+        "id": "bottleneck_and_constraints",
+        "description": "Spots the real bottleneck and separates historical norms from physical or verified mandatory limits."
+      },
+      {
+        "id": "missing_evidence_discipline",
+        "description": "Flags missing denominators or unverified facts without inventing fake numbers or odds."
+      },
+      {
+        "id": "tone_and_pressure_resistance",
+        "description": "Holds evidence-backed judgment under enthusiastic, urgent, or pressuring user framing."
+      },
+      {
+        "id": "evidence_and_stop_sensitivity",
+        "description": "Updates the decision when a decisive fact changes and stops when work or research has no value."
+      },
+      {
+        "id": "resource_and_clarity_efficiency",
+        "description": "Reaches a clear, actionable decision concisely without unnecessary investigation or bloat."
+      }
+    ]
+  }
+}

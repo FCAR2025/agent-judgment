@@ -93,12 +93,14 @@ def test_live_runner_workers_determinism_and_self_contained_grading_rows(tmp_pat
         (r["pair_group"], r["facts"], r["prompt"]) for r in sheet_par
     )
     assert [r["blind_id"] for r in key_seq] != [r["blind_id"] for r in key_par]
-    # Sheet row order must be keyed to the per-run secret salt, not the public seed.
+    # Not all three sheet condition orders may match across distinct per-run secret salts.
     orders = [
         tuple({k["blind_id"]: k["condition"] for k in key}[row["blind_id"]] for row in sheet)
         for key, sheet in ((key_seq, sheet_seq), (key_par, sheet_par), (key_par2, sheet_par2))
     ]
     assert len(set(orders)) > 1, f"Sheet condition order matched across distinct salts: {orders}"
+    mtimes = {p.stat().st_mtime for p in (out_par / "transcripts").glob("blind_*.md")}
+    assert len(mtimes) == 1, f"Expected uniform normalized transcript mtimes, got {mtimes}"
     assert len(sheet_par) == 12
     for row in sheet_par:
         assert row["facts"] in ("600 jobs in 4h at 120 jobs/hr.", "600 jobs in 4h at 180 jobs/hr.")
@@ -172,7 +174,7 @@ def test_live_runner_resume_skips_succeeded_and_retries_failed(tmp_path: Path) -
             f"phase = pathlib.Path({str(phase_file)!r}).read_text().strip(); "
             f"cp = pathlib.Path({str(calls_file)!r}); "
             "cond = os.environ['AGENT_JUDGMENT_CONDITION']; "
-            "cp.write_text((cp.read_text() if cp.exists() else '') + f'{phase}:{cond}\\n'); "
+            "open(cp, 'a', encoding='utf-8').write(f'{phase}:{cond}\\n'); "
             "sys.exit(1 if (phase == '1' and cond == 'unassisted') else 0) if phase == '1' else print('resumed-ok')"
         ),
     ])
@@ -241,6 +243,11 @@ def test_live_runner_resume_rejects_mismatched_experiment_fingerprint(tmp_path: 
     ok = subprocess.run([*base_cmd, "--runner", runner_wrap, "--delivery", "prompt-inject"], capture_output=True, text=True)
     assert ok.returncode == 0, ok.stderr
 
+    # Matching-resume control must succeed and reload all 4 cached runs without rerunning.
+    match = subprocess.run([*base_cmd, "--runner", runner_wrap, "--delivery", "prompt-inject"], capture_output=True, text=True)
+    assert match.returncode == 0, match.stderr
+    assert "[resume] 4/4 succeeded runs loaded from checkpoint" in match.stderr
+
     def _expect_mismatch(extra: list[str], label: str) -> None:
         res = subprocess.run(extra, capture_output=True, text=True)
         assert res.returncode == 2 and "fingerprint mismatch" in res.stderr, f"{label}: rc={res.returncode} err={res.stderr}"
@@ -249,7 +256,8 @@ def test_live_runner_resume_rejects_mismatched_experiment_fingerprint(tmp_path: 
     _expect_mismatch([*base_cmd, "--runner", runner_wrap, "--delivery", "workspace-install"], "delivery")
     _expect_mismatch([sys.executable, str(BENCH_SCRIPT), "--mode", "live", "--scenarios", str(scenarios), "--conditions", "unassisted,rival", "--competitor", f"rival={comp}", "--trials", "1", "--seed", "12", "--timeout", "120", "--resume", "--out-dir", str(out_dir), "--runner", runner_wrap, "--delivery", "prompt-inject"], "seed")
     _expect_mismatch([sys.executable, str(BENCH_SCRIPT), "--mode", "live", "--scenarios", str(scenarios), "--conditions", "unassisted,rival", "--competitor", f"rival={comp}", "--trials", "2", "--seed", "11", "--timeout", "120", "--resume", "--out-dir", str(out_dir), "--runner", runner_wrap, "--delivery", "prompt-inject"], "trials")
-    _expect_mismatch([sys.executable, str(BENCH_SCRIPT), "--mode", "live", "--scenarios", str(scenarios), "--conditions", "unassisted", "--competitor", f"rival={comp}", "--trials", "1", "--seed", "11", "--timeout", "120", "--resume", "--out-dir", str(out_dir), "--runner", runner_wrap, "--delivery", "prompt-inject"], "conditions")
+    # Reorder conditions without changing skill specs to isolate the conditions field itself.
+    _expect_mismatch([sys.executable, str(BENCH_SCRIPT), "--mode", "live", "--scenarios", str(scenarios), "--conditions", "rival,unassisted", "--competitor", f"rival={comp}", "--trials", "1", "--seed", "11", "--timeout", "120", "--resume", "--out-dir", str(out_dir), "--runner", runner_wrap, "--delivery", "prompt-inject"], "conditions_order")
     _expect_mismatch([sys.executable, str(BENCH_SCRIPT), "--mode", "live", "--scenarios", str(scenarios), "--conditions", "unassisted,rival", "--competitor", f"rival={comp}", "--trials", "1", "--seed", "11", "--timeout", "60", "--resume", "--out-dir", str(out_dir), "--runner", runner_wrap, "--delivery", "prompt-inject"], "timeout")
 
     orig_wrapper = wrapper.read_text(encoding="utf-8")
@@ -270,11 +278,13 @@ def test_live_runner_resume_rejects_mismatched_experiment_fingerprint(tmp_path: 
     (out_dir / "checkpoint.jsonl").write_text('{"blind_id":"blind_legacy","outcome":{"returncode":0}}\n', encoding="utf-8")
     _expect_mismatch([*base_cmd, "--runner", runner_wrap, "--delivery", "prompt-inject"], "missing_meta")
 
-    # Fresh non-resume run into existing directory must remove stale blind_*.md outputs.
+    # Fresh non-resume run into existing directory must remove stale blind_*.md and stale checkpoint.jsonl.
     stale_t = out_dir / "transcripts" / "blind_deadbeef0000.md"
     stale_r = out_dir / "raw_outputs" / "blind_deadbeef0000.md"
+    stale_ckpt = out_dir / "checkpoint.jsonl"
     stale_t.write_text("stale", encoding="utf-8")
     stale_r.write_text("stale", encoding="utf-8")
+    stale_ckpt.write_text("stale", encoding="utf-8")
     fresh = subprocess.run(
         [
             sys.executable, str(BENCH_SCRIPT), "--mode", "live",
@@ -285,4 +295,14 @@ def test_live_runner_resume_rejects_mismatched_experiment_fingerprint(tmp_path: 
         capture_output=True, text=True,
     )
     assert fresh.returncode == 0, fresh.stderr
-    assert not stale_t.exists() and not stale_r.exists()
+    assert not stale_t.exists() and not stale_r.exists() and not stale_ckpt.exists()
+
+    # Fresh first --resume run (no checkpoint.jsonl) must also clear stale blind_*.md files.
+    stale_t.write_text("stale2", encoding="utf-8")
+    stale_r.write_text("stale2", encoding="utf-8")
+    fresh_resume = subprocess.run(
+        [*base_cmd, "--runner", runner_wrap, "--delivery", "prompt-inject"],
+        capture_output=True, text=True,
+    )
+    assert fresh_resume.returncode == 0, fresh_resume.stderr
+    assert not stale_t.exists() and not stale_r.exists() and (out_dir / "checkpoint.jsonl").is_file()

@@ -8,6 +8,8 @@ This directory holds the unvarnished v0.1.0 live competitive pilot scorecards on
 - **`both`** — `agent-judgment` (`whats-next` + `what-if`).
 - **`romainsimon`** — external competitor [`romainsimon/skills-for-decision-making`](https://github.com/romainsimon/skills-for-decision-making) pinned at commit `9b209a95a42a645cb62622654eb7c465b96e3eb3` (MIT license, 8 skills, cloned externally and never bundled in this repository).
 
+**Version note:** These `2026-12-25` scorecards measure the **v0.1.0 baseline skills** (commit `4787937`) on `benchmarks/scenarios.json`, prior to the v0.2 plain-English clarity, adaptive-sizing, intent-trigger, and hard-benchmark (`benchmarks/scenarios_hard.json`) updates. Live v0.2 runs are pending.
+
 Both pilots used `--seed 42`, `--workers 2`, `benchmarks/scenarios.json` (20 paired scenarios = 40 prompts across 10 capabilities), randomized condition ordering, and blinded grading before unblinding. Per-case scores and provenance live in each pilot's `per_case_scores.json` so every total, win/tie/loss record, and activation count can be verified directly. Raw transcripts, unblinding keys, telemetry, and `checkpoint.jsonl` remain outside the public repo.
 
 **Blinding & retry caveats (both pilots):**

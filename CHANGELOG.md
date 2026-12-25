@@ -2,6 +2,14 @@
 
 All notable changes to `agent-judgment` are documented in this file.
 
+## v0.2.0 (Unreleased)
+
+### Changes
+- **Plain-English clarity & adaptive sizing (`skills/whats-next/SKILL.md`, `skills/what-if/SKILL.md`):** Added a lightweight **Direct** gear (3–5 short plain-English sentences for simple one-turn questions, avoiding template walls), oriented closeouts with **Where we stand**, replaced robotic tags above **Receipts** with everyday language (**Quick win (Fast)**, **Full fix (Deep)**, **What I need from you**, `"time unknown"`, `"free"`, `"needs your OK first"`), and translated `what-if` `Play next` options into plain English while keeping `whatif_ledger.py check --gear auto` fully compatible.
+- **Intent-based skill descriptions:** Updated both `SKILL.md` frontmatter descriptions to cover natural decision intents (prioritizing, bottleneck triage, stress-testing plans, assumptions, break-even math, missing evidence, intervention learning) in addition to classic trigger phrases.
+- **Hard benchmark suite (`benchmarks/scenarios_hard.json`):** Added 10 noisy multi-constraint counterfactual pairs (20 live cases across all 10 capabilities; 7 `flip`, 3 `no_flip`) designed to break the v0.1 frontier ceiling while keeping `benchmarks/scenarios.json` untouched (live model runs pending).
+- **Benchmark harness hardening (`benchmarks/run_benchmark.py`, `benchmarks/README.md`, `tests/`):** Cleared stale `checkpoint.jsonl` on fresh non-`--resume` runs and stale `blind_*.md` on fresh first `--resume` runs, normalized transcript `mtime` timestamps uniformly, documented runner-file hash limits, added matching-resume and isolated-condition test controls, and added `tests/test_hard_scenarios.py` + `tests/test_skill_descriptions.py`.
+
 ## v0.1.0
 
 ### Highlights
